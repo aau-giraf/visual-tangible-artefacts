@@ -1,6 +1,6 @@
 using Backendv2.DB.Data.Models.VTAModels;
 
-namespace Backendv2.src.API.Routes.DTOs.userSettingsDto;
+namespace Backendv2.src.API.DTOs.userSettingsDto;
 
 public class UserSettingsDto
 {
