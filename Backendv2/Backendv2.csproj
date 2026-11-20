@@ -22,6 +22,10 @@
     <Compile Remove="src/Tests/**/*.cs"/>
   </ItemGroup>
 
+  <PropertyGroup>
+  <DefaultItemExcludes>$(DefaultItemExcludes);src/Tests/**</DefaultItemExcludes>
+  </PropertyGroup>
+
 
 
 </Project>
