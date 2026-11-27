@@ -5,9 +5,9 @@ namespace Backendv2.src.API.DTOs;
 public class ArtefactBoardDto
 {
     public int BoardId {get; set;}
-    public int ArtefactId {get; set;}
-    public double PosX {get; set;}
-    public double PosY {get; set;}
+    public int ImageId {get; set;}
+    public float PosX {get; set;}
+    public float PosY {get; set;}
     public int GridX {get; set;}
     public int GridY {get; set;}
 
