@@ -6,30 +6,32 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Backendv2.DB.Data;
 using Backendv2.src.API.DTOs.UserDto;
-using Backendv2.src.API.DTOs.userSettingsDto;
+//using Backendv2.src.API.DTOs.userSettingsDto;
+using Backendv2.DB.Data.Configurations;
+using Backendv2.src.API.Routes.DTOs.userSettingsDto;
+using System.Net.Http;
 
 namespace Backendv2.src.API.Controllers
 {
     public class UserHandler
     {
+     
+        
         public static async Task<IResult> GetAllUsers(HttpClient Core)
         {
-            var Users = await Core.GetAllUsersAsync();  //This was made before Core, so this propably needs to be changed
-            return TypedResults.Ok(Users);
+            return TypedResults.Ok(Core.GetAsync("URL/Users"));
+
         }
 
 
         public static async Task<IResult> GetUserById(int Id, HttpClient Core)
         {
-            return await Core.GetUserAsync(Id)  //This was made before Core, so this propably needs to be changed
-                is UserDto User
-                    ? TypedResults.Ok(User)
-                    : TypedResults.NotFound();
+            return TypedResults.Ok(Core.GetAsync($"URL/Users/{Id}"));
         }
 
         public static async Task<IResult> CreateUser(UserDto UserDto, HttpClient Core)
-        {
-            var CreatedUser = await Core.CreateUserAsync(UserDto);  //This was made before Core, so this propably needs to be changed
+        {   
+            Core.PostAsync("URL/Users", UserDto);
 
             return TypedResults.Created($"/Users/{CreatedUser.Id}", CreatedUser);
 
