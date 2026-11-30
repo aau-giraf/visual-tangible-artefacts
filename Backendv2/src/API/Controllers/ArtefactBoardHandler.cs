@@ -13,19 +13,21 @@ public class ArtefactBoardHandler
         //The rest is from the ArtefactBoardDTO 
         var ArtefactBoard = new ArtefactBoard
         {
-            BoardId = BoardId, 
-            ImageId = ImageId, 
-            GridX = ArtefactBoardDTO.GridX,
-            GridY = ArtefactBoardDTO.GridY, 
+            BoardId = BoardId,
+            ImageId = ImageId,
             PosX = ArtefactBoardDTO.PosX,
-            PosY = ArtefactBoardDTO.PosY
+            PosY = ArtefactBoardDTO.PosY,
+            GridX = ArtefactBoardDTO.GridX,
+            GridY = ArtefactBoardDTO.GridY
         };
 
         //Adds the variable ArtefactBoard to the database 
         Db.ArtefactBoards.Add(ArtefactBoard);
+
         //Save the changes made to the database 
         await Db.SaveChangesAsync();
 
+        //Returns Status204NoContent response 
         return TypedResults.NoContent();
     }
 
@@ -41,29 +43,10 @@ public class ArtefactBoardHandler
             .Select(b => new ArtefactBoardDto(b))
             .ToListAsync();
 
+        //Returns Status200OK response
         return TypedResults.Ok();
     }
-       
-       /* //Updates the grid for an artefact 
-         public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
-            {
 
-        //Checks that the user has a board 
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) { return TypedResults.NotFound(); }
-
-        //Finds the board and artefact from the relation
-        var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
-        if (BoardWithArtefact is null) { return TypedResults.NotFound(); }
-
-        //The position set set to be the same as the values from the parameter (PosX and PosY) 
-        BoardWithArtefact.PosX = PosX;
-        BoardWithArtefact.PosY = PosY;
-
-        //Save the changes to the database 
-        await Db.SaveChangesAsync();
-*/
-        
 
     // Updates the position for an artefact on the board (PosX and PosY) 
     public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaDevContext Db)
@@ -76,17 +59,45 @@ public class ArtefactBoardHandler
         var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
         if (BoardWithArtefact is null) { return TypedResults.NotFound(); }
 
-        //The position set set to be the same as the values from the parameter (PosX and PosY) 
+        //The position set to be the same as the values from the parameter (PosX and PosY) 
         BoardWithArtefact.PosX = PosX;
         BoardWithArtefact.PosY = PosY;
+
+        //Adds the variable ArtefactBoard to the database 
+        Db.ArtefactBoards.Add(BoardWithArtefact);
 
         //Save the changes to the database 
         await Db.SaveChangesAsync();
 
+        //Returns Status200OK response 
         return TypedResults.Ok();
-
     }
 
+
+    //Updates the grid placement for an artefact (GridX and GridY) 
+    public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaDevContext Db)
+    {
+        //Checks that the user has a board 
+        var db = await Db.Boards.FindAsync(UserId);
+        if (db is null) { return TypedResults.NotFound(); }
+
+        //Finds the board and artefact from the relation
+        var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        if (BoardWithArtefact is null) { return TypedResults.NotFound(); }
+
+        //The grid set to be the same as the values from the parameter (GridX and GridY) 
+        BoardWithArtefact.GridX = GridX;
+        BoardWithArtefact.GridY = GridY;
+
+        //Adds the variable ArtefactBoard to the database 
+        Db.ArtefactBoards.Add(BoardWithArtefact);
+
+        //Save the changes to the database 
+        await Db.SaveChangesAsync();
+
+        //Returns Status200OK response 
+        return TypedResults.Ok();
+    }
 }
 
 
