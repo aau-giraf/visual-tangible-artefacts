@@ -1,118 +1,91 @@
 using Backendv2.src.API.DTOs;
 using Backendv2.DB.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration.UserSecrets;
 
-namespace Backendv2.src.API.Controllers; 
+namespace Backendv2.src.API.Controllers;
 
 public class ArtefactBoardHandler
 {
-    //Returns all artefacts belonging to one board 
-    public static async Task<IResult>GetAllArtefactsFromOneBoard(int UserId, int BoardId, VtaDevContext Db)
+    //Creates an ArtefactBaord 
+    public static async Task<IResult> CreateArtefactBoard(int BoardId, int ImageId, ArtefactBoardDto ArtefactBoardDTO, VtaDevContext Db)
     {
-        var db = await Db.Boards.FindAsync(UserId); 
-        if (db is null) {return TypedResults.NotFound();}
+        //BoardId and ImageId is from the parameters. 
+        //The rest is from the ArtefactBoardDTO 
+        var ArtefactBoard = new ArtefactBoard
+        {
+            BoardId = BoardId, 
+            ImageId = ImageId, 
+            GridX = ArtefactBoardDTO.GridX,
+            GridY = ArtefactBoardDTO.GridY, 
+            PosX = ArtefactBoardDTO.PosX,
+            PosY = ArtefactBoardDTO.PosY
+        };
+
+        //Adds the variable ArtefactBoard to the database 
+        Db.ArtefactBoards.Add(ArtefactBoard);
+        //Save the changes made to the database 
+        await Db.SaveChangesAsync();
+
+        return TypedResults.NoContent();
+    }
+
+
+    //Returns all artefacts belonging to one board 
+    public static async Task<IResult> GetAllArtefactsFromOneBoard(int UserId, int BoardId, VtaDevContext Db)
+    {
+        var db = await Db.Boards.FindAsync(UserId);
+        if (db is null) { return TypedResults.NotFound(); }
 
         var artefacts = await Db.ArtefactBoards
             .Where(b => b.BoardId == BoardId)
-            .Select(b => new ArtefactBoardDto (b))
+            .Select(b => new ArtefactBoardDto(b))
             .ToListAsync();
 
         return TypedResults.Ok();
     }
-
-    
-    //Creates the grid placement for an artefact on the board 
-    /* public static async Task<IResult> CreateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaDevContext Db)
-    {
-        
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) {return TypedResults.NotFound();}
-
-
-
-
        
-        return TypedResults.Ok();
+       /* //Updates the grid for an artefact 
+         public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
+            {
 
-    }*/
-/*
-    //Returns the grid for an artefact on a board
-    public static async Task<IResult> GetGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
-    {
-        
+        //Checks that the user has a board 
         var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) {return TypedResults.NotFound();}
+        if (db is null) { return TypedResults.NotFound(); }
 
+        //Finds the board and artefact from the relation
+        var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        if (BoardWithArtefact is null) { return TypedResults.NotFound(); }
 
-       
-        return TypedResults.Ok();
+        //The position set set to be the same as the values from the parameter (PosX and PosY) 
+        BoardWithArtefact.PosX = PosX;
+        BoardWithArtefact.PosY = PosY;
 
-    }
-
-    //Updates the grid for an artefact 
-     public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
-    {
-        
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) {return TypedResults.NotFound();}
-
-
-       
-        return TypedResults.Ok();
-
-    }
-
-    */
-    public static async Task<IResult> CreatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaDevContext Db)
-        {
-            //
-            var db = await Db.Boards.FindAsync(UserId); 
-            if (db is null) {return TypedResults.NotFound();}
-
-            //Find the board and artefact from the relation
-            var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId); 
-            if (BoardWithArtefact is null) {return TypedResults.NotFound();}
-
-            //Check if the position is taken by an artefact 
-            //var BoardPositionXY = await Db.ArtefactBoards.FindAsync(PosX, PosY);
-            //if (BoardPositionXY is not null) {return TypedResults.Conflict();}
-            
-
-        
-            return TypedResults.Ok();
-
-        }
-
-
-    /*
-    public static async Task<IResult> GetPositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
-    {
-        
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) {return TypedResults.NotFound();}
-
-
-       
-        return TypedResults.Ok();
-
-    }
-
-    //
-    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
-    {
-        
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) {return TypedResults.NotFound();}
-
-
-       
-        return TypedResults.Ok();
-
-    }
-
+        //Save the changes to the database 
+        await Db.SaveChangesAsync();
 */
+        
 
+    // Updates the position for an artefact on the board (PosX and PosY) 
+    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaDevContext Db)
+    {
+        //Checks that the user has a board 
+        var db = await Db.Boards.FindAsync(UserId);
+        if (db is null) { return TypedResults.NotFound(); }
+
+        //Finds the board and artefact from the relation
+        var BoardWithArtefact = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        if (BoardWithArtefact is null) { return TypedResults.NotFound(); }
+
+        //The position set set to be the same as the values from the parameter (PosX and PosY) 
+        BoardWithArtefact.PosX = PosX;
+        BoardWithArtefact.PosY = PosY;
+
+        //Save the changes to the database 
+        await Db.SaveChangesAsync();
+
+        return TypedResults.Ok();
+
+    }
 
 }
 
