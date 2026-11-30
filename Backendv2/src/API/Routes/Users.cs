@@ -1,5 +1,11 @@
-using Backendv2.src.API.Controllers;
+// Dotnet
+using System.Net.Http;
+
+// local 
+using Backendv2.src.API.Handler;
 using Backendv2.DB.Data;
+using Backendv2.src.API.DTOs.RegisterUserDto;
+
 
 namespace Backendv2.src.API.Routes.Users;
 
@@ -11,20 +17,16 @@ public static class usersRoutes
         // GET: /users
         // Get all users
         // TODO : Implement logic to get all users
-        //User person1 = new(1,"Jonas","jonas@myass.ai","jonas","Pederson","sidekick");
-        //User person2 = new(2,"Lasse","lasse@myass.ai","Lasse","Kreiner","Not sidekick");
-        VtaDevContext Db = null;
-        group.MapGet("/", () => UserController.GetAllUsers(Db));
+        //group.MapGet("/", () => UserController.GetAllUsers(Db));
 
         // POST: users/auth/register
         // Register a user 
-        // TODO : implemenmt logic so register a user
-        group.MapPost("/auth/register", () => "controller.Create()");
+        group.MapPost("/auth/register", (IHttpClientFactory factory, RegisterUserDto Request) => UserHandler.CreateUser(factory.CreateClient("CoreAPI"), Request));
         
-        // GET: /users/{id}
-        // Get specific user by id
-        // TODO : implemnet logic to get a specific user by id
-        group.MapGet("/{userId}", (int userId) => "controller.GetByid(userId)");
+        // GET: /users/{username}
+        // Get specific user by username
+        group.MapGet("/{Username}", (string Username, IHttpClientFactory factory) =>
+            UserHandler.GetUserByUsername(factory.CreateClient("CoreAPI"), Username));
 
         // PATCH: /users/{id}
         // Update a specic user

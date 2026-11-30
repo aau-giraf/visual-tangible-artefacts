@@ -1,61 +1,91 @@
-﻿using System;
+﻿// dotnet 10
+using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+
+// Local
 using Backendv2.DB.Data;
 using Backendv2.src.API.DTOs.UserDto;
+using Backendv2.src.API.DTOs.RegisterUserDto;
+using Backendv2.src.API.DTOs.UpdateUserDto;
 //using Backendv2.src.API.DTOs.userSettingsDto;
 using Backendv2.DB.Data.Configurations;
 using Backendv2.src.API.Routes.DTOs.userSettingsDto;
-using System.Net.Http;
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
+using System.Diagnostics.Eventing.Reader;
+using System.Globalization;
 
-namespace Backendv2.src.API.Controllers
+
+namespace Backendv2.src.API.Handler
 {
     public class UserHandler
     {
-     
-        
-        public static async Task<IResult> GetAllUsers(HttpClient Core)
+        public static async Task<IResult> GetAllUsers()
         {
-            return TypedResults.Ok(Core.GetAsync("URL/Users"));
+            return TypedResults.NoContent();
 
         }
 
-
-        public static async Task<IResult> GetUserById(int Id, HttpClient Core)
+        // Gets user but does not account for token
+        // Todo fix so that it accunts for token or Core will not accept it
+        public static async Task<IResult> GetUserByUsername(HttpClient httpClient, string Username)
         {
-            return TypedResults.Ok(Core.GetAsync($"URL/Users/{Id}"));
+            using HttpResponseMessage Response = await httpClient.GetAsync($"users/{Username}");
+
+            if (Response.IsSuccessStatusCode)
+            {
+                var user = await Response.Content.ReadAsStringAsync();
+                return TypedResults.Ok(user);
+            }
+
+            if (Response.StatusCode is HttpStatusCode.NotFound)
+            {
+                return TypedResults.NotFound();
+            }
+
+            return TypedResults.StatusCode((int)Response.StatusCode);
         }
 
-        public static async Task<IResult> CreateUser(UserDto UserDto, HttpClient Core)
+        //Create user sends the req to Core and if we get an error from them we send it back down
+        public static async Task<IResult> CreateUser(HttpClient httpClient, RegisterUserDto Request)
         {   
-            Core.PostAsync("URL/Users", UserDto);
+            using HttpResponseMessage Response = await httpClient.PostAsJsonAsync("auth/register", Request);
 
-            return TypedResults.Created($"/Users/{CreatedUser.Id}", CreatedUser);
+              if (!Response.IsSuccessStatusCode)
+            {
+                var error = await Response.Content.ReadAsStringAsync();
+                return TypedResults.Problem(error, statusCode: (int)Response.StatusCode);
+            }
 
+            return TypedResults.Created();
         }
 
-        public static async Task<IResult> UpdateUser(int Id, UserDto UserDto, HttpClient Core)
+        public static async Task<IResult> UpdateUser(HttpClient httpCient, UpdateUserDto Request)
         {
-            return await Core.UpdateUserAsync(Id, UserDto)  //This was made before Core, so this propably needs to be changed
-                ? TypedResults.NoContent()
-                : TypedResults.NotFound();
+            using HttpResponseMessage Response = await httpCient.PatchAsJsonAsync("/User/", Request);
+
+             if (!Response.IsSuccessStatusCode)
+            {
+                var error = await Response.Content.ReadAsStringAsync();
+                return TypedResults.Problem(error, statusCode: (int)Response.StatusCode);
+            }
+
+            
+            return TypedResults.Ok();
         }
 
         public static async Task<IResult> DeleteUser(int Id, HttpClient Core)
         {
-            return await Core.DeleteUserAsync(Id)  //This was made before Core, so this propably needs to be changed
-                ? TypedResults.NoContent()
-                : TypedResults.NotFound();
+            return TypedResults.NoContent();
         }
 
         public static async Task<IResult> ChangeUserPassword(int Id, UserDto UserDto, HttpClient Core)
         {
-            return await Core.ChangeUserPasswordAsync(Id, UserDto)  //This was made before Core, so this propably needs to be changed
-                ? TypedResults.NoContent()
-                : TypedResults.NotFound();
+            return TypedResults.NoContent();
         }
 
         public static async Task<IResult> GetUserSettings(int Id, VtaDevContext Db)

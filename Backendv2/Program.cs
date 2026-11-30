@@ -16,13 +16,21 @@ Console.WriteLine($"Conn string: {builder.Configuration.GetConnectionString("VTA
 //Adds the VTA databse context to the application 
 builder.Services.AddDbContext<VtaDevContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("VTAConnectionString"))
-           .LogTo(Console.WriteLine, LogLevel.Information)); // prints SQL to console
+           .LogTo(Console.WriteLine, LogLevel.Information)
+           ); // prints SQL to console
 
-           
+builder.Services.AddHttpClient("CoreAPI", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:8080/");
+});
+
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Temporary CRUD smoke test
 app.MapGet("/dbtest", async (VtaDevContext db) =>
