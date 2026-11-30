@@ -22,7 +22,7 @@ public static class artefactRoutes
     // gets all artefact for a board
       group.MapGet("/", async(int imageId, int boardId, VtaDevContext db, ArtefactHandler handler) =>
       {
-        var artefacts = await handler.GetAllArtefacts(boardId, imageId, db);
+        return await handler.GetAllArtefacts(boardId, imageId, db);
       });
 
       return group;
