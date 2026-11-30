@@ -409,6 +409,9 @@ Backend/VTA.API/Assets/Artefacts
 Backend/VTA.API/Assets/Sounds
 Backend/VTA.API/Assets/Categories
 
+# Temporary TTS audio received from the AI API
+tmp/tts/
+
 # Docker and database connection strings environment variables
 .env
 
