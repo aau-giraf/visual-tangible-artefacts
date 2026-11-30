@@ -2,7 +2,7 @@ using Xunit;
 using System.Net.Http.Json;
 
 namespace Tests; 
-public class Testfile2 {
+public class HttpRequestTTSTest{
 
 // Test sending a text request to AI API using the Http Post.   
 [Fact]
