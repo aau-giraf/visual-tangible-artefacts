@@ -1,13 +1,16 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vta_app/src/controllers/artifact_controller.dart';
 import 'package:vta_app/src/modelsDTOs/artefact.dart';
 import 'package:vta_app/src/modelsDTOs/category.dart';
 import 'package:vta_app/src/notifiers/vta_notifiers.dart';
 import 'package:vta_app/src/singletons/token.dart';
+import 'package:vta_app/src/singletons/user_info.dart';
 import 'package:vta_app/src/ui/widgets/board/add_item_popup.dart';
 import 'package:vta_app/src/ui/widgets/board/board_artifact.dart';
 
@@ -39,8 +42,23 @@ class _BillederViewState extends State<BillederView> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _foldersScroll = ScrollController();
   final ScrollController _picturesScroll = ScrollController();
+  final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
+
   Category? _openCategory;
   String _query = '';
+
+  // Folder order, saved on this device (list of category ids)
+  List<String> _order = [];
+  bool _moveMode = false;
+
+  String get _orderKey =>
+      'category_order_${GetIt.I.get<UserInfo>().userId ?? 'default'}';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrder();
+  }
 
   @override
   void didUpdateWidget(BillederView oldWidget) {
@@ -49,6 +67,7 @@ class _BillederViewState extends State<BillederView> {
     if (!oldWidget.isOpen && widget.isOpen) {
       _openCategory = null;
       _query = '';
+      _moveMode = false;
       _searchController.clear();
     }
   }
@@ -64,6 +83,65 @@ class _BillederViewState extends State<BillederView> {
   Map<String, String> _headers() => {
         'Authorization': 'Bearer ${GetIt.instance.get<Token>().value}',
       };
+
+  // --- Folder order (local) ---
+
+  Future<void> _loadOrder() async {
+    try {
+      final raw = await _prefs.getString(_orderKey);
+      if (raw == null) return;
+      final decoded = jsonDecode(raw) as List;
+      if (!mounted) return;
+      setState(() => _order = decoded.map((e) => e.toString()).toList());
+    } catch (_) {
+      // No saved order, keep the default
+    }
+  }
+
+  Future<void> _saveOrder() async {
+    try {
+      await _prefs.setString(_orderKey, jsonEncode(_order));
+    } catch (_) {
+      // Not critical, the order just won't be remembered
+    }
+  }
+
+  // Saved order first; folders without a saved position go at the end
+  List<Category> _applyOrder(List<Category> categories) {
+    final byId = <String, Category>{
+      for (final c in categories)
+        if (c.categoryId != null) c.categoryId!: c,
+    };
+
+    final ordered = <Category>[];
+    final used = <String>{};
+    for (final id in _order) {
+      final category = byId[id];
+      if (category != null) {
+        ordered.add(category);
+        used.add(id);
+      }
+    }
+    for (final category in categories) {
+      if (category.categoryId == null || !used.contains(category.categoryId)) {
+        ordered.add(category);
+      }
+    }
+    return ordered;
+  }
+
+  void _moveCategory(List<Category> ordered, int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= ordered.length) return;
+
+    final ids = ordered.map((c) => c.categoryId ?? '').toList();
+    final temp = ids[index];
+    ids[index] = ids[target];
+    ids[target] = temp;
+
+    setState(() => _order = ids);
+    _saveOrder();
+  }
 
   // Look the open category up again so new pictures show up
   Category? _currentCategory(List<Category> categories) {
@@ -112,6 +190,33 @@ class _BillederViewState extends State<BillederView> {
   // --- Folder level: [+] [search] [X] ---
 
   Widget _buildFolderHeader() {
+    if (_moveMode) {
+      return SizedBox(
+        height: 40,
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Flyt kategorier',
+                style: TextStyle(fontSize: 18, color: Colors.black87),
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _moveMode = false),
+              child: const Text('Færdig'),
+            ),
+            const SizedBox(width: 6),
+            IconButton(
+              tooltip: 'Luk',
+              iconSize: 28,
+              icon: const Icon(Icons.close),
+              onPressed: widget.onClose,
+            ),
+          ],
+        ),
+      );
+    }
+
     final searchBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(20),
       borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -169,10 +274,15 @@ class _BillederViewState extends State<BillederView> {
   }
 
   Widget _buildFolderGrid(List<Category> categories) {
+    final ordered = _applyOrder(categories);
     final query = _query.trim().toLowerCase();
-    final visible = categories
-        .where((c) => (c.name ?? '').toLowerCase().contains(query))
-        .toList();
+
+    // While moving, show everything so the arrows move within the full list
+    final visible = _moveMode
+        ? ordered
+        : ordered
+            .where((c) => (c.name ?? '').toLowerCase().contains(query))
+            .toList();
 
     if (visible.isEmpty) {
       return Center(
@@ -206,6 +316,11 @@ class _BillederViewState extends State<BillederView> {
               final category = visible[index];
               return _FolderTile(
                 name: category.name ?? '',
+                moveMode: _moveMode,
+                canMoveLeft: index > 0,
+                canMoveRight: index < visible.length - 1,
+                onMoveLeft: () => _moveCategory(visible, index, -1),
+                onMoveRight: () => _moveCategory(visible, index, 1),
                 onTap: () {
                   widget.artefactController.trackCategoryUsage(
                       category.categoryId!,
@@ -330,7 +445,7 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
-  // --- Edit / delete ---
+  // --- Edit / move / delete ---
 
   void _showCategoryOptions(Category category) {
     showDialog(
@@ -348,6 +463,19 @@ class _BillederViewState extends State<BillederView> {
                 Icon(Icons.edit, color: Colors.blue),
                 SizedBox(width: 12),
                 Text('Rediger', style: TextStyle(color: Colors.blue)),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              setState(() => _moveMode = true);
+            },
+            child: const Row(
+              children: [
+                Icon(Icons.swap_horiz, color: Colors.green),
+                SizedBox(width: 12),
+                Text('Flyt', style: TextStyle(color: Colors.green)),
               ],
             ),
           ),
@@ -378,8 +506,8 @@ class _BillederViewState extends State<BillederView> {
           isCategory: true,
           title: 'Rediger kategori',
           category: category,
-          onSubmit:
-              (String name, Uint8List? imageBytes, Uint8List? soundBytes) {
+          onSubmit: (String name, Uint8List? imageBytes,
+              Uint8List? soundBytes) async {
             final artifactState =
                 Provider.of<ArtifactState>(context, listen: false);
             final authState = Provider.of<AuthState>(context, listen: false);
@@ -390,14 +518,17 @@ class _BillederViewState extends State<BillederView> {
               categoryIndex: category.categoryIndex,
               image: imageBytes,
             );
-            artifactState.updateCategory(updated, token: authState.token!);
+            await artifactState.updateCategory(updated,
+                token: authState.token!);
+            if (!mounted) return;
+            await widget.artefactController.updateArtifacts(context: context);
           },
         );
       },
     );
   }
 
-    void _confirmDeleteCategory(Category category) {
+  void _confirmDeleteCategory(Category category) {
     final pictureCount = category.artefacts?.length ?? 0;
 
     showDialog(
@@ -458,6 +589,8 @@ class _BillederViewState extends State<BillederView> {
             onPressed: () async {
               Navigator.pop(dialogContext);
               await widget.artefactController.deleteArtefact(context, artefact);
+              if (!mounted) return;
+              await widget.artefactController.updateArtifacts(context: context);
             },
             child: const Text('Ja', style: TextStyle(color: Colors.red)),
           ),
@@ -472,17 +605,27 @@ class _FolderTile extends StatelessWidget {
     required this.name,
     required this.onTap,
     required this.onLongPress,
+    required this.moveMode,
+    required this.canMoveLeft,
+    required this.canMoveRight,
+    required this.onMoveLeft,
+    required this.onMoveRight,
   });
 
   final String name;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final bool moveMode;
+  final bool canMoveLeft;
+  final bool canMoveRight;
+  final VoidCallback onMoveLeft;
+  final VoidCallback onMoveRight;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
+      onTap: moveMode ? null : onTap,
+      onLongPress: moveMode ? null : onLongPress,
       borderRadius: BorderRadius.circular(10),
       child: Column(
         children: [
@@ -503,7 +646,48 @@ class _FolderTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 16, color: Colors.black87),
           ),
+          if (moveMode) ...[
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ArrowButton(
+                  icon: Icons.arrow_back,
+                  onTap: canMoveLeft ? onMoveLeft : null,
+                ),
+                const SizedBox(width: 8),
+                _ArrowButton(
+                  icon: Icons.arrow_forward,
+                  onTap: canMoveRight ? onMoveRight : null,
+                ),
+              ],
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _ArrowButton extends StatelessWidget {
+  const _ArrowButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback? onTap; // null = disabled (already at the end)
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: onTap == null ? Colors.black12 : Colors.black,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: Icon(icon, size: 16, color: Colors.white),
+        ),
       ),
     );
   }
