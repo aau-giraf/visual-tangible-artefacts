@@ -33,8 +33,8 @@ CREATE FOREIGN TABLE "image" (
 SERVER foreign_server
 OPTIONS (schema_name 'public', table_name 'image');
 
+-- sequences for artefact and board, so id starts with 1.
 CREATE SEQUENCE "board_id_seq" AS INTEGER START WITH 1;
-
 CREATE SEQUENCE "artefact_id_seq" AS INTEGER START WITH 1;
 
 -- Local user table to store user IDs from the foreign "user" table
