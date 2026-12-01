@@ -46,6 +46,6 @@
         /// <summary>
         /// The generated audio as a base64-encoded .wav file.
         /// </summary>
-        public required string Audio { get; init; }
+        public required byte[] Audio { get; init; }
     }
 }

@@ -17,21 +17,35 @@ namespace Backendv2.src.API.Routes
         public static RouteGroupBuilder MapTtsRoutes(this RouteGroupBuilder group)
         {
             // Maps the POST route for sending text-to-speech requests to the AI API.
-            group.MapPost("/tts", async (TtsReqDto dto, TtsHandler ttsHandler, CancellationToken ct) =>
-            {
-                await ttsHandler.SendAsync(dto, ct);
-                return Results.Accepted(value: new { dto.TtsId });
-            });
-
+            // Dataflow: VTA frontend -> backend (this route) -> AI API (tts). Responds 202 with { ttsId }.
+            group.MapPost("/tts", SendTts);
 
             // Maps the POST route for receiving generated speech audio from the AI API.
-            group.MapPost("/tts/receive", async (TtsResDto dto, TtsHandler ttsHandler) =>
-            {
-                return await ttsHandler.ReceiveAsync(dto);
-            });
+            // Dataflow: AI API -> backend (this route). The received audio bytes are held in memory under ttsId.
+            group.MapPost("/tts/receive", ReceiveTts);
+
+            // Maps the GET route the frontend polls for the generated audio.
+            // Dataflow: backend memory -> VTA frontend. Responds 200 with the WAV (and removes it from memory), or 404 if it has not arrived yet.
+            group.MapGet("/tts/{ttsId:guid}", GetTts);
 
             return group;
 
+
+        }
+        private static async Task<IResult> SendTts(TtsReqDto dto, TtsHandler ttsHandler, CancellationToken ct)
+        {
+            await ttsHandler.SendAsync(dto, ct);
+            return Results.Accepted(value: new { dto.TtsId });
+        }
+
+        private static IResult ReceiveTts(TtsResDto dto, TtsHandler ttsHandler)
+        {
+            return ttsHandler.Receive(dto);
+        }
+
+        private static IResult GetTts(Guid ttsId, TtsHandler ttsHandler)
+        {
+            return ttsHandler.GetAudio(ttsId);
         }
     }
 }

@@ -9,13 +9,8 @@ using Xunit;
 namespace TestProject.API
 {
 
-    public abstract class TtsTestBase : IDisposable
+    public abstract class TtsTestBase
     {
-        /// <summary>
-        /// The temporary folder used as the audio output path for each test.
-        /// </summary>
-        protected readonly string _tempDir;
-
         /// <summary>
         /// The TtsHandler under test.
         /// </summary>
@@ -23,40 +18,19 @@ namespace TestProject.API
 
 
         /// <summary>
-        /// Runs before each test: creates a unique temp folder and a default TtsHandler that writes to it.
+        /// Runs before each test and creates a default TtsHandler.
         /// </summary>
         protected TtsTestBase()
         {
-            // Create a unique temporary folder for each test to avoid conflicts and ensure isolation
-            _tempDir = Path.Combine(Path.GetTempPath(), "tts-tests", Guid.NewGuid().ToString());
             _handler = CreateHandler(new HttpClient());
         }
 
         /// <summary>
-        /// Creates a TtsHandler that uses the given HttpClient and writes to the temp folder.
+        /// Creates a TtsHandler using the given HttpClient.
         /// </summary>
         protected TtsHandler CreateHandler(HttpClient http)
         {
-            // Create an in-memory configuration with the TTS_AUDIO_PATH set to the temp folder
-            var config = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["TTS_AUDIO_PATH"] = _tempDir
-                })
-                .Build();
-
-            // Create a TtsHandler with the provided HttpClient and the in-memory configuration
-            return new TtsHandler(http, config);
-        }
-
-
-        /// <summary>
-        /// Deletes the temporary audio folder after each test. Called automatically by xUnit.
-        /// </summary>
-        public void Dispose()
-        {
-            if (Directory.Exists(_tempDir))
-                Directory.Delete(_tempDir, recursive: true);
+            return new TtsHandler(http);
         }
     }
 
@@ -66,7 +40,7 @@ namespace TestProject.API
         /// Receiving a DTO with empty audio returns 400 "Audio is missing".
         /// </summary>
         [Fact]
-        public async Task Receive_BadRequest_WhenAudioIsEmpty()
+        public void Receive_BadRequest_WhenAudioIsEmpty()
         {
             // Arrange
             // Create a DTO with empty audio
@@ -74,37 +48,12 @@ namespace TestProject.API
             { 
                 Text = "x", 
                 TtsId = Guid.NewGuid(), 
-                Audio = "" 
+                Audio = Array.Empty<byte>()
             };
 
             // Act
             // Receive the DTO
-            var result = await _handler.ReceiveAsync(dto);
-
-            // Assert
-            // The result should be a BadRequest<string> with the expected error message
-            var badRequest = Assert.IsType<BadRequest<string>>(result);
-            Assert.Equal("Audio is missing", badRequest.Value);
-        }
-
-        /// <summary>
-        /// Receiving a DTO with whitespace-only audio returns 400 "Audio is missing".
-        /// </summary>
-        [Fact]
-        public async Task Receive_BadRequest_WhenAudioIsWhitespace()
-        {
-            // Arrange
-            // Create a DTO with whitespace-only audio
-            var dto = new TtsResDto
-            {
-                Text = "x",
-                TtsId = Guid.NewGuid(),
-                Audio = "   "
-            };
-
-            // Act
-            // Receive the DTO
-            var result = await _handler.ReceiveAsync(dto);
+            var result = _handler.Receive(dto);
 
             // Assert
             // The result should be a BadRequest<string> with the expected error message
@@ -114,59 +63,77 @@ namespace TestProject.API
 
 
         /// <summary>
-        /// Receiving a DTO with audio that is not valid base64 returns 400 "Audio is not valid base64".
+        /// Receiving a DTO with valid audio bytes returns 202 Accepted.
         /// </summary>
         [Fact]
-        public async Task Receive_BadRequest_WhenAudioIsNotBase64()
+        public void Receive_Accepted_WhenAudioIsValid()
         {
             // Arrange
-            // Create a DTO with audio that is not valid base64
-            var dto = new TtsResDto
-            {
-                Text = "x",
-                TtsId = Guid.NewGuid(),
-                Audio = "not-base64!!"
-            };
-
-            // Act
-            // Receive the DTO
-            var result = await _handler.ReceiveAsync(dto);
-
-            // Assert
-            // The result should be a BadRequest<string> with the expected error message
-            var badRequest = Assert.IsType<BadRequest<string>>(result);
-            Assert.Equal("Audio is not valid base64", badRequest.Value);
-        }
-
-
-        /// <summary>
-        /// Receiving a DTO with valid base64 audio returns 202 and writes the decoded bytes to {ttsId}.wav.
-        /// </summary>
-        [Fact]
-        public async Task Receive_Accepted_WhenAudioIsValid()
-        {
-            // Arrange
-            // Create a DTO with valid base64 audio data
+            // Create a DTO with valid audio bytes
             var audioBytes = new byte[] { 1, 2, 3, 4, 5 };
             var dto = new TtsResDto
             {
                 Text = "Hej",
                 TtsId = Guid.NewGuid(),
-                Audio = Convert.ToBase64String(audioBytes)
+                Audio = audioBytes
             };
 
             // Act
             // Receive the DTO
-            var result = await _handler.ReceiveAsync(dto);
+            var result = _handler.Receive(dto);
 
             // Assert
             // The result should be 202 Accepted
             var status = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
             Assert.Equal(202, status.StatusCode);
+        }
+    }
 
-            // The audio file should be created in the temp directory with the name {ttsId}.wav
-            var filePath = Path.Combine(_tempDir, $"{dto.TtsId}.wav");
-            Assert.Equal(audioBytes, await File.ReadAllBytesAsync(filePath, TestContext.Current.CancellationToken));
+    public class TestTtsGetAudio : TtsTestBase
+    {
+        /// <summary>
+        /// Retrieving audio with an existing TtsId returns the stored WAV audio.
+        /// </summary>
+        [Fact]
+        public void GetAudio_ReturnsAudio_WhenTtsIdExists()
+        {
+            // Arrange
+            var audioBytes = new byte[] { 1, 2, 3, 4, 5 };
+            var ttsId = Guid.NewGuid();
+
+            var dto = new TtsResDto
+            {
+                Text = "Hej",
+                TtsId = ttsId,
+                Audio = audioBytes
+            };
+
+            _handler.Receive(dto);
+
+            // Act
+            var result = _handler.GetAudio(ttsId);
+
+            // Assert
+            var file = Assert.IsType<FileContentHttpResult>(result);
+            Assert.Equal("audio/wav", file.ContentType);
+            Assert.Equal(audioBytes, file.FileContents);
+        }
+
+
+        /// <summary>
+        /// Retrieving audio with a non-existing TtsId returns 404 Not Found.
+        /// </summary>
+        [Fact]
+        public void GetAudio_NotFound_WhenTtsIdDoesNotExist()
+        {
+            // Arrange
+            var ttsId = Guid.NewGuid();
+
+            // Act
+            var result = _handler.GetAudio(ttsId);
+
+            // Assert
+            Assert.IsType<NotFound>(result);
         }
     }
 
@@ -205,7 +172,7 @@ namespace TestProject.API
             });
 
             // Assert
-            // Stub the AI API to return 202
+            // Verify that no exception was thrown
             Assert.Null(exception);
         }
 
