@@ -8,9 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 // Local
 using Backendv2.DB.Data;
-using Backendv2.src.API.DTOs.UserDto;
-using Backendv2.src.API.DTOs.RegisterUserDto;
-using Backendv2.src.API.DTOs.UpdateUserDto;
+using Backendv2.src.API.Dtos.UserDtos;
 //using Backendv2.src.API.DTOs.userSettingsDto;
 using Backendv2.DB.Data.Configurations;
 using Backendv2.src.API.Routes.DTOs.userSettingsDto;
@@ -73,7 +71,6 @@ namespace Backendv2.src.API.Handler
                 var error = await Response.Content.ReadAsStringAsync();
                 return TypedResults.Problem(error, statusCode: (int)Response.StatusCode);
             }
-
             
             return TypedResults.Ok();
         }

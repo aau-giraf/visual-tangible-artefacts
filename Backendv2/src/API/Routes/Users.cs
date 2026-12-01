@@ -4,7 +4,7 @@ using System.Net.Http;
 // local 
 using Backendv2.src.API.Handler;
 using Backendv2.DB.Data;
-using Backendv2.src.API.DTOs.RegisterUserDto;
+using Backendv2.src.API.Dtos.UserDtos;
 
 
 namespace Backendv2.src.API.Routes.Users;

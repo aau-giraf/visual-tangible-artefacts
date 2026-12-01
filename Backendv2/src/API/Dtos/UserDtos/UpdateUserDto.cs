@@ -1,5 +1,5 @@
 
-namespace Backendv2.src.API.DTOs.UpdateUserDto;
+namespace Backendv2.src.API.Dtos.UserDtos;
 
 public class UpdateUserDto
 {
