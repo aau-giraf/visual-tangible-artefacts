@@ -1,8 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:provider/provider.dart';
 import 'package:vta_app/src/controllers/artifact_controller.dart';
+import 'package:vta_app/src/modelsDTOs/artefact.dart';
 import 'package:vta_app/src/modelsDTOs/category.dart';
+import 'package:vta_app/src/notifiers/vta_notifiers.dart';
 import 'package:vta_app/src/singletons/token.dart';
+import 'package:vta_app/src/ui/widgets/board/add_item_popup.dart';
 import 'package:vta_app/src/ui/widgets/board/board_artifact.dart';
 
 const Color _viewBackground = Color(0xFFFBF7F4);
@@ -103,6 +109,7 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
+  // --- Folder level: [+] [search] [X] ---
 
   Widget _buildFolderHeader() {
     final searchBorder = OutlineInputBorder(
@@ -205,6 +212,7 @@ class _BillederViewState extends State<BillederView> {
                       context: context);
                   setState(() => _openCategory = category);
                 },
+                onLongPress: () => _showCategoryOptions(category),
               );
             },
           ),
@@ -213,6 +221,7 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
+  // --- Picture level: centered title + back button ---
 
   Widget _buildPictureHeader(Category open) {
     return SizedBox(
@@ -297,6 +306,7 @@ class _BillederViewState extends State<BillederView> {
                   );
                   widget.onClose();
                 },
+                onLongPress: () => _confirmDeletePicture(artefact),
               );
             },
           ),
@@ -319,18 +329,160 @@ class _BillederViewState extends State<BillederView> {
       ),
     );
   }
+
+  // --- Edit / delete ---
+
+  void _showCategoryOptions(Category category) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(category.name ?? ''),
+        children: [
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _showEditCategoryPopup(category);
+            },
+            child: const Row(
+              children: [
+                Icon(Icons.edit, color: Colors.blue),
+                SizedBox(width: 12),
+                Text('Rediger', style: TextStyle(color: Colors.blue)),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _confirmDeleteCategory(category);
+            },
+            child: const Row(
+              children: [
+                Icon(Icons.delete, color: Colors.red),
+                SizedBox(width: 12),
+                Text('Slet', style: TextStyle(color: Colors.red)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditCategoryPopup(Category category) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.75),
+      builder: (BuildContext dialogContext) {
+        return AddItemPopup(
+          isCategory: true,
+          title: 'Rediger kategori',
+          category: category,
+          onSubmit:
+              (String name, Uint8List? imageBytes, Uint8List? soundBytes) {
+            final artifactState =
+                Provider.of<ArtifactState>(context, listen: false);
+            final authState = Provider.of<AuthState>(context, listen: false);
+            final updated = Category(
+              categoryId: category.categoryId,
+              name: name,
+              userId: authState.userId,
+              categoryIndex: category.categoryIndex,
+              image: imageBytes,
+            );
+            artifactState.updateCategory(updated, token: authState.token!);
+          },
+        );
+      },
+    );
+  }
+
+    void _confirmDeleteCategory(Category category) {
+    final pictureCount = category.artefacts?.length ?? 0;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Slet kategori?'),
+        content: Text(
+          pictureCount == 0
+              ? 'Er du sikker på at du vil slette "${category.name ?? ''}"?'
+              : '"${category.name ?? ''}" indeholder $pictureCount billede(r). '
+                  'De bliver også slettet. Dette kan ikke fortrydes.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Nej'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await _deleteCategoryWithPictures(category);
+            },
+            child: const Text('Ja', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteCategoryWithPictures(Category category) async {
+    final controller = widget.artefactController;
+    // Copy the list first: deleting changes the category's own list
+    final artefacts = List<Artefact>.from(category.artefacts ?? []);
+
+    for (final artefact in artefacts) {
+      await controller.deleteArtefact(context, artefact);
+      if (!mounted) return;
+    }
+
+    await controller.deleteCategory(category, context);
+    if (!mounted) return;
+    await controller.updateArtifacts(context: context);
+  }
+
+  void _confirmDeletePicture(Artefact artefact) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Slet billede?'),
+        content:
+            Text('Er du sikker på at du vil slette "${artefact.name ?? ''}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Nej'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await widget.artefactController.deleteArtefact(context, artefact);
+            },
+            child: const Text('Ja', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _FolderTile extends StatelessWidget {
-  const _FolderTile({required this.name, required this.onTap});
+  const _FolderTile({
+    required this.name,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   final String name;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(10),
       child: Column(
         children: [
@@ -339,7 +491,7 @@ class _FolderTile extends StatelessWidget {
               fit: BoxFit.contain,
               child: const Icon(
                 Icons.folder_outlined,
-                size: 55,
+                size: 100,
                 color: Colors.black,
               ),
             ),
@@ -363,12 +515,14 @@ class _PictureTile extends StatelessWidget {
     required this.name,
     required this.headers,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final String? imageUrl;
   final String? name;
   final Map<String, String> headers;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -380,6 +534,7 @@ class _PictureTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: Column(
