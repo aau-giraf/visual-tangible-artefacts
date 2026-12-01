@@ -7,10 +7,10 @@ using Backendv2.DB.Data;
 using Backendv2.src.API.Dtos.UserDtos;
 
 
-namespace Backendv2.src.API.Routes.Users;
+namespace Backendv2.src.API.Routes;
 
 
-public static class usersRoutes
+public static class UsersRoutes
 {
     public static RouteGroupBuilder MapUsersRoutes(this RouteGroupBuilder group)
     {

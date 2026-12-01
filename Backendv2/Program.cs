@@ -1,6 +1,5 @@
 ﻿using Backendv2.DB.Data;
 using Backendv2.src.API.Routes;
-using Backendv2.src.API.Routes.Users;
 using Backendv2.src.API.Routes.artefacts;
 using Microsoft.EntityFrameworkCore;
 using DotNetEnv;

@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 // Local
 using Backendv2.DB.Data;
 using Backendv2.src.API.Dtos.UserDtos;
-//using Backendv2.src.API.DTOs.userSettingsDto;
 using Backendv2.DB.Data.Configurations;
 using Backendv2.src.API.Routes.DTOs.userSettingsDto;
 using System.Net;
@@ -25,7 +24,6 @@ namespace Backendv2.src.API.Handler
         public static async Task<IResult> GetAllUsers()
         {
             return TypedResults.NoContent();
-
         }
 
         // Gets user but does not account for token
@@ -58,7 +56,7 @@ namespace Backendv2.src.API.Handler
                 var error = await Response.Content.ReadAsStringAsync();
                 return TypedResults.Problem(error, statusCode: (int)Response.StatusCode);
             }
-
+            
             return TypedResults.Created();
         }
 
