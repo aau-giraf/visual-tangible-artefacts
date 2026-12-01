@@ -8,8 +8,6 @@ import 'package:vta_app/src/settings/settings_controller.dart';
 import 'package:get_it/get_it.dart';
 import '../widgets/board/relational_board_button.dart';
 import '../widgets/board/quickchat.dart';
-import '../widgets/board/quick_add_artefact.dart';
-import '../widgets/categories/categories_widget.dart' as categories_widget;
 import '../widgets/video/pip_video_widget.dart';
 import 'video_call_screen.dart';
 import 'package:logging/logging.dart';
@@ -271,11 +269,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
                             ),
                           ),
                         ),
-                        if (artefactController != null)
-                          QuickAddArtefactButton(
-                            artefactController: artefactController,
-                            onArtifactAdded: controller.addArtifact,
-                          ),
                       ],
                       const QuickChatButton(),
                       
@@ -294,11 +287,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
                   padding: EdgeInsets.only(left: padding, right: padding),
                   child: SizedBox(
                     height: categoriesWidgetHeight,
-                    child: categories_widget.CategoriesWidget(
-                      widgetHeight: categoriesWidgetHeight,
-                      onArtifactAdded: controller.addArtifact,
-                      artefactController: artefactController,
-                    ),
                   ),
                 ),
             ],

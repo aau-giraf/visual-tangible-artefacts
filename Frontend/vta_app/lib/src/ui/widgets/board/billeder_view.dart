@@ -103,7 +103,6 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
-  // --- Folder level: [+] [search] [X] ---
 
   Widget _buildFolderHeader() {
     final searchBorder = OutlineInputBorder(
@@ -214,7 +213,6 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
-  // --- Picture level: centered title + back button ---
 
   Widget _buildPictureHeader(Category open) {
     return SizedBox(
@@ -341,7 +339,7 @@ class _FolderTile extends StatelessWidget {
               fit: BoxFit.contain,
               child: const Icon(
                 Icons.folder_outlined,
-                size: 100,
+                size: 55,
                 color: Colors.black,
               ),
             ),
