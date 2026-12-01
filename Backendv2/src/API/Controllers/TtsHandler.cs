@@ -8,7 +8,6 @@ namespace Backendv2.src.API.Controllers
     /// Handles text-to-speech requests and received audio data.
     /// </summary>
     /// <remarks>Forwards requests to the configured AI API and stores received WAV audio bytes in memory.</remarks>
-    /// the configured audio path.</remarks>
     public class TtsHandler
     {
         // Gets the HTTP client used to communicate with the AI API.
@@ -18,7 +17,10 @@ namespace Backendv2.src.API.Controllers
         private static readonly ConcurrentDictionary<Guid, byte[]> _audio = new();
 
 
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TtsHandler"/> class with the specified HTTP client.
+        /// </summary>
+        /// <param name="http">The HTTP client used to communicate with the AI API.</param>
         public TtsHandler(HttpClient http)
         {
             _http = http;
@@ -48,9 +50,11 @@ namespace Backendv2.src.API.Controllers
             return Results.Accepted();
         }
         // Stores the received WAV audio bytes in memory under the corresponding TtsId. Nothing is written to disk.
+
+        // Example of a valid request: builds a 0.5 second sine wave WAV, Base64 encodes it and sends it to /receive. Responds 202.
         // $sr=16000;$n=8000;$ms=New-Object IO.MemoryStream;$w=New-Object IO.BinaryWriter($ms);$w.Write([Text.Encoding]::ASCII.GetBytes("RIFF"));$w.Write([int](36+$n*2));$w.Write([Text.Encoding]::ASCII.GetBytes("WAVEfmt "));$w.Write([int]16);$w.Write([int16]1);$w.Write([int16]1);$w.Write([int]$sr);$w.Write([int]($sr*2));$w.Write([int16]2);$w.Write([int16]16);$w.Write([Text.Encoding]::ASCII.GetBytes("data"));$w.Write([int]($n*2));0..($n-1)|%{$w.Write([int16](12000*[math]::Sin(2*[math]::PI*440*$_/$sr)))};$w.Flush();Invoke-RestMethod -Uri "http://localhost:8080/ai/tts/receive" -Method POST -ContentType "application/json" -Body (@{text="Hej, det her er en test.";ttsId="3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34";audio=[Convert]::ToBase64String($ms.ToArray())}|ConvertTo-Json)
 
-        // Example of a request with invalid Base64 audio data. JSON deserialization fails before Receive is called.
+        // Example of a request with invalid Base64 audio data. JSON deserialization fails before Receive is called. Responds 400.
         // Invoke-RestMethod -Uri "http://localhost:8080/ai/tts/receive" -Method POST -ContentType "application/json" -Body '{"text":"x","ttsId":"3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34","audio":"not-base64!!"}'
 
 

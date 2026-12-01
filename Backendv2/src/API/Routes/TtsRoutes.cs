@@ -29,20 +29,38 @@ namespace Backendv2.src.API.Routes
             group.MapGet("/tts/{ttsId:guid}", GetTts);
 
             return group;
-
-
         }
+
+        /// <summary>
+        /// Receives a text-to-speech request from the frontend and forwards it to the AI API.
+        /// </summary>
+        /// <param name="dto">The text-to-speech request, read from the JSON body.</param>
+        /// <param name="ttsHandler">The handler that sends the request to the AI API.</param>
+        /// <param name="ct">The cancellation token for the request.</param>
+        /// <returns>An accepted result containing the ttsId.</returns>
         private static async Task<IResult> SendTts(TtsReqDto dto, TtsHandler ttsHandler, CancellationToken ct)
         {
             await ttsHandler.SendAsync(dto, ct);
             return Results.Accepted(value: new { dto.TtsId });
         }
 
+        /// <summary>
+        /// Receives generated speech audio from the AI API and stores it in memory for retrieval by the frontend.
+        /// </summary>
+        /// <param name="dto">The text-to-speech response, read from the JSON body.</param>
+        /// <param name="ttsHandler">The handler that stores the generated audio.</param>
+        /// <returns>An accepted result.</returns>
         private static IResult ReceiveTts(TtsResDto dto, TtsHandler ttsHandler)
         {
             return ttsHandler.Receive(dto);
         }
 
+        /// <summary>
+        /// Retrieves the generated speech audio for the specified text-to-speech ID.
+        /// </summary>
+        /// <param name="ttsId">The text-to-speech ID.</param>
+        /// <param name="ttsHandler">The handler that retrieves the generated audio.</param>
+        /// <returns>The generated audio or a not found result.</returns>
         private static IResult GetTts(Guid ttsId, TtsHandler ttsHandler)
         {
             return ttsHandler.GetAudio(ttsId);
