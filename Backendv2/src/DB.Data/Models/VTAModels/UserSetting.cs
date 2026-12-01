@@ -9,9 +9,7 @@ public partial class UserSetting
 
     public bool Contrast { get; set; }
 
-    public bool Lightmode { get; set; }
-
-    public bool Darkmode { get; set; }
+    public bool LightDarkmode { get; set; }
 
     public string Language { get; set; } = null!;
 

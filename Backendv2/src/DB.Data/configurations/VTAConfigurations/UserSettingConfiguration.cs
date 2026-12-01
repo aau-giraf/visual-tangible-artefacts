@@ -15,10 +15,9 @@ public class UserSettingConfiguration : IEntityTypeConfiguration<UserSetting>
 
         entity.Property(e => e.UserId).ValueGeneratedNever().HasColumnName("userId");
         entity.Property(e => e.Contrast).HasColumnName("contrast");
-        entity.Property(e => e.Darkmode).HasColumnName("darkmode");
         entity.Property(e => e.Language).HasMaxLength(10)
             .HasDefaultValueSql("'dk'::character varying").HasColumnName("language");
-        entity.Property(e => e.Lightmode).HasDefaultValue(true).HasColumnName("lightmode");
+        entity.Property(e => e.LightDarkmode).HasDefaultValue(true).HasColumnName("lightDarkmode");
         entity.Property(e => e.SentenceBar).HasColumnName("sentenceBar");
 
         entity.HasOne(d => d.User).WithMany()

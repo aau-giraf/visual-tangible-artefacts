@@ -5,6 +5,8 @@ namespace Backendv2.DB.Data.Models.VTAModels;
 
 public partial class Artefact
 {
+    public int Id { get; set; }
+    
     public int ImageId { get; set; }
 
     public int UseCount { get; set; }

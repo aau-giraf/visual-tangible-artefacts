@@ -10,6 +10,9 @@ public class ArtefactConfiguration : IEntityTypeConfiguration<Artefact>
 {
 	public void Configure(EntityTypeBuilder<Artefact> entity)
 	{
+		entity.HasKey(e => e.Id).HasName("artefact_pkey");
+        entity.ToTable("artefact");
+
 		entity.HasKey(e => e.ImageId); // scaffold says keyless, see note below
 		entity.ToTable("artefact");
 
