@@ -35,8 +35,8 @@ public class ArtefactBoardHandler
     //Returns all artefacts belonging to one board 
     public static async Task<IResult> GetAllArtefactsFromOneBoard(int UserId, int BoardId, VtaDevContext Db)
     {
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) { return TypedResults.NotFound();}
+        var User = await Db.Boards.FindAsync(UserId);
+        if (User is null) { return TypedResults.NotFound();}
 
         var artefacts = await Db.ArtefactBoards
             .Where(b => b.BoardId == BoardId)
@@ -51,9 +51,9 @@ public class ArtefactBoardHandler
     // Updates the position for an artefact on the board (PosX and PosY) 
     public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaDevContext Db)
     {
-        //Checks that the user has a board 
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) { return TypedResults.NotFound();}
+        //Finds the user with UserId in Boards 
+        var User = await Db.Boards.FindAsync(UserId);
+        if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
         var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
@@ -77,9 +77,9 @@ public class ArtefactBoardHandler
     //Updates the grid placement for an artefact (GridX and GridY) 
     public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaDevContext Db)
     {
-        //Checks that the user has a board 
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) { return TypedResults.NotFound();}
+        //Finds the user with UserId in Boards 
+        var User = await Db.Boards.FindAsync(UserId);
+        if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
         var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
@@ -102,9 +102,9 @@ public class ArtefactBoardHandler
 
     public static async Task<IResult> DeleteArtefactFromBoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
     {
-        //Checks that the user has a board 
-        var db = await Db.Boards.FindAsync(UserId);
-        if (db is null) { return TypedResults.NotFound();}
+        //Finds the user with UserId in Boards 
+        var User = await Db.Boards.FindAsync(UserId);
+        if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
         var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
