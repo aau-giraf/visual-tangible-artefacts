@@ -7,6 +7,6 @@ public class UserDto
     public int Id {get; set;}
 
     public UserDto() { }
-    public UserDto(User User) =>
+    public UserDto(UserVta User) =>
     (Id) = (User.Id);
 }

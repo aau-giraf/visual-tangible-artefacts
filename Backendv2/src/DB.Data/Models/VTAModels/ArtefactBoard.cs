@@ -7,7 +7,7 @@ public partial class ArtefactBoard
 {
     public int BoardId { get; set; }
 
-    public int ImageId { get; set; }
+    public int ArtefactId { get; set; }
 
     public double PosX { get; set; }
 
@@ -19,5 +19,5 @@ public partial class ArtefactBoard
 
     public virtual Board Board { get; set; } = null!;
 
-    public virtual LocalImage Image { get; set; } = null!;
+    public virtual Artefact Artefact { get; set; } = null!;
 }

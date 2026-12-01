@@ -34,6 +34,7 @@ public partial class VtaContext : DbContext
     {
         modelBuilder.HasPostgresExtension("postgres_fdw");
         modelBuilder.HasSequence<int>("board_id_seq");
+        modelBuilder.HasSequence<int>("artefact_id_seq");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(VtaContext).Assembly, t => t.Namespace == "Backendv2.DB.Data.Configurations.VTAConfigurations");
 
