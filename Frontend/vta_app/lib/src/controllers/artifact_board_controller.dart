@@ -290,6 +290,11 @@ class ArtifactBoardController with ArtefactSoundPlayer {
     }
     notifyView();
   }
+    /// Add a picture to a specific board (switches to that board first)
+  void addArtifactToBoard(String boardId, BoardArtefact artifact) {
+    switchBoard(boardId);
+    addArtifactToCurrentBoard(artifact);
+  }
 
   /// Play all artefact sounds on the current board sequentially
   Future<void> playAllArtefactSounds() async {

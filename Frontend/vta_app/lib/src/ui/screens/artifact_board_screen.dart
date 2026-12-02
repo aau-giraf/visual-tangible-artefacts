@@ -15,6 +15,7 @@ import 'package:vta_app/src/ui/screens/boards_view.dart';
 import 'package:vta_app/src/ui/screens/teachers_hub_panel.dart';
 import 'package:vta_app/src/ui/widgets/board/board_bar.dart';
 import 'package:vta_app/src/ui/widgets/board/billeder_view.dart';
+import 'package:vta_app/src/ui/widgets/board/personlig_view.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('ArtifactBoardScreen');
@@ -43,12 +44,13 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
   bool _hubOpen = false;
   bool _boardsOpen = false;
   bool _billederOpen = false;
-
+  bool _personligOpen = false;
   void _closeHub() {
     setState(() {
       _hubOpen = false;
       _boardsOpen = false;
       _billederOpen = false;
+      _personligOpen = false;
     });
   }
 
@@ -330,21 +332,32 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
             left: _hubOpen ? boxLeft : -panelWidth - 40,
             child: IgnorePointer(
               ignoring: !_hubOpen,
-              child: TeachersHubPanel(
+                            child: TeachersHubPanel(
                 isOpen: _hubOpen,
                 selectedTab: _boardsOpen
                     ? HubTab.boards
-                    : (_billederOpen ? HubTab.images : null),
+                    : _billederOpen
+                        ? HubTab.images
+                        : _personligOpen
+                            ? HubTab.personalization
+                            : null,
                 borderRadius: BorderRadius.horizontal(
                   left: Radius.circular(boxRadius),
                 ),
                 onBoards: () => setState(() {
                   _boardsOpen = true;
                   _billederOpen = false;
+                  _personligOpen = false;
                 }),
                 onImages: () => setState(() {
                   _billederOpen = true;
                   _boardsOpen = false;
+                  _personligOpen = false;
+                }),
+                onPersonalization: () => setState(() {
+                  _personligOpen = true;
+                  _boardsOpen = false;
+                  _billederOpen = false;
                 }),
                 onSettings: () {
                   _closeHub();
@@ -418,7 +431,27 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
                 child: BillederView(
                   isOpen: _billederOpen,
                   artefactController: artifactController,
-                  onArtifactAdded: controller.addArtifactToCurrentBoard,
+                  boardController: controller,
+                  onClose: _closeHub,
+                  borderRadius: BorderRadius.horizontal(
+                    right: Radius.circular(boxRadius),
+                  ),
+                ),
+              ),
+            ),
+          ),
+                    // Personlig Tilpasning
+          Positioned(
+            top: panelTop,
+            height: panelHeight,
+            left: boardsLeft,
+            width: boardsWidth,
+            child: IgnorePointer(
+              ignoring: !_personligOpen,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _personligOpen ? 1 : 0,
+                child: PersonligView(
                   onClose: _closeHub,
                   borderRadius: BorderRadius.horizontal(
                     right: Radius.circular(boxRadius),
@@ -428,6 +461,7 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
             ),
           ),
         ],
+        
       ),
     );
   }

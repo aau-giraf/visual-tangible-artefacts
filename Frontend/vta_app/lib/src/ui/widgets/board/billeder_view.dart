@@ -3,16 +3,17 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vta_app/src/controllers/artifact_controller.dart';
 import 'package:vta_app/src/modelsDTOs/artefact.dart';
 import 'package:vta_app/src/modelsDTOs/category.dart';
-import 'package:vta_app/src/notifiers/vta_notifiers.dart';
 import 'package:vta_app/src/singletons/token.dart';
 import 'package:vta_app/src/singletons/user_info.dart';
 import 'package:vta_app/src/ui/widgets/board/add_item_popup.dart';
 import 'package:vta_app/src/ui/widgets/board/board_artifact.dart';
+import 'package:vta_app/src/utilities/data/data_repository.dart';
+import 'package:vta_app/src/controllers/artifact_board_controller.dart';
+import 'package:vta_app/src/ui/widgets/board/add_to_board_dialog.dart';
 
 const Color _viewBackground = Color(0xFFFBF7F4);
 const Color _underlineColor = Color(0xFFFEC377); // same as the panel title
@@ -23,14 +24,14 @@ class BillederView extends StatefulWidget {
     super.key,
     required this.isOpen,
     required this.artefactController,
-    required this.onArtifactAdded,
+    required this.boardController,
     required this.onClose,
     this.borderRadius = BorderRadius.zero,
   });
 
   final bool isOpen;
   final ArtefactController artefactController;
-  final void Function(BoardArtefact) onArtifactAdded;
+  final ArtifactBoardController boardController;
   final VoidCallback onClose; // closes the whole hub
   final BorderRadius borderRadius;
 
@@ -415,12 +416,7 @@ class _BillederViewState extends State<BillederView> {
                 imageUrl: artefact.imageUrl,
                 name: artefact.name,
                 headers: headers,
-                onTap: () {
-                  widget.onArtifactAdded(
-                    BoardArtefact.fromArtefact(artefact, headers: headers),
-                  );
-                  widget.onClose();
-                },
+                onTap: () => _addToBoard(artefact),
                 onLongPress: () => _confirmDeletePicture(artefact),
               );
             },
@@ -443,6 +439,18 @@ class _BillederViewState extends State<BillederView> {
         ),
       ),
     );
+  }
+
+    Future<void> _addToBoard(Artefact artefact) async {
+    final added = await showAddToBoardDialog(
+      context,
+      controller: widget.boardController,
+      artefact: BoardArtefact.fromArtefact(artefact, headers: _headers()),
+      name: artefact.name,
+      imageUrl: artefact.imageUrl,
+      headers: _headers(),
+    );
+    if (added && mounted) widget.onClose();
   }
 
   // --- Edit / move / delete ---
@@ -497,7 +505,7 @@ class _BillederViewState extends State<BillederView> {
     );
   }
 
-  void _showEditCategoryPopup(Category category) {
+        void _showEditCategoryPopup(Category category) {
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.75),
@@ -508,26 +516,39 @@ class _BillederViewState extends State<BillederView> {
           category: category,
           onSubmit: (String name, Uint8List? imageBytes,
               Uint8List? soundBytes) async {
-            final artifactState =
-                Provider.of<ArtifactState>(context, listen: false);
-            final authState = Provider.of<AuthState>(context, listen: false);
+            final messenger = ScaffoldMessenger.of(context);
+
             final updated = Category(
               categoryId: category.categoryId,
               name: name,
-              userId: authState.userId,
+              userId: GetIt.I.get<UserInfo>().userId,
               categoryIndex: category.categoryIndex,
               image: imageBytes,
             );
-            await artifactState.updateCategory(updated,
-                token: authState.token!);
+
+            try {
+              final ok = await ArtifactRepository().updateCategory(
+                updated,
+                token: GetIt.I.get<Token>().value!,
+              );
+              if (!ok) throw Exception('Serveren afviste ændringen');
+            } catch (e) {
+              messenger.showSnackBar(
+                SnackBar(content: Text('Kunne ikke opdatere kategorien: $e')),
+              );
+              return;
+            }
+
             if (!mounted) return;
             await widget.artefactController.updateArtifacts(context: context);
+            if (!mounted) return;
+            // updateArtifacts doesn't notify its listeners, so redraw here
+            setState(() {});
           },
         );
       },
     );
   }
-
   void _confirmDeleteCategory(Category category) {
     final pictureCount = category.artefacts?.length ?? 0;
 

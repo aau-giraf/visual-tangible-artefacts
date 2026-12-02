@@ -1,9 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:vta_app/src/controllers/artifact_board_controller.dart';
 import 'package:vta_app/src/models/board_model.dart';
-import 'package:vta_app/src/ui/widgets/board/add_item_popup.dart';
 
 const Color _barAccent = Color(0xFFF59E3D);
 
@@ -29,13 +26,11 @@ class _BoardBarState extends State<BoardBar> {
 
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      itemCount: boards.length + 1, // +1 for the add tile
+      itemCount: boards.length,
       itemBuilder: (context, index) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: index < boards.length
-              ? _buildBoardTile(boards[index], boards[index].id == activeId)
-              : _buildAddTile(),
+          child: _buildBoardTile(boards[index], boards[index].id == activeId),
         );
       },
     );
@@ -87,43 +82,6 @@ class _BoardBarState extends State<BoardBar> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildAddTile() {
-    return SizedBox(
-      width: widget.widgetHeight * 2,
-      height: widget.widgetHeight,
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: _showAddBoardPopup,
-          child: const Center(
-            child: Icon(Icons.add_circle_outline, color: _barAccent),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showAddBoardPopup() {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
-      builder: (BuildContext context) {
-        return AddItemPopup(
-          isCategory: true,
-          itemNoun: 'tavle',
-          title: 'Tilføj tavle',
-          onSubmit:
-              (String name, Uint8List? imageBytes, Uint8List? soundBytes) {
-            widget.controller.createBoard(name, image: imageBytes);
-            setState(() {});
-          },
-        );
-      },
     );
   }
 }
