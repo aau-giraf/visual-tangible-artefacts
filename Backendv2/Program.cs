@@ -3,7 +3,6 @@ using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers;
 using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
-using Backendv2.src.API.Routes.Users;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 
