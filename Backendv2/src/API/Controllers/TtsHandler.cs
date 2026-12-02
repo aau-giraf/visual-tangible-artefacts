@@ -27,12 +27,13 @@ namespace Backendv2.src.API.Controllers
         }
 
 
-        // Send: VTA -> AI API
-        public async Task SendAsync(TtsReqDto req, CancellationToken ct = default)
+        public async Task<IResult> SendAsync(TtsReqDto req, CancellationToken ct = default)
         {
             var res = await _http.PostAsJsonAsync("api/tts", req, ct); // Sends the request to the AI API
             if (res.StatusCode != HttpStatusCode.Accepted)
                 throw new HttpRequestException($"AI API returned {(int)res.StatusCode}"); // Throws if the AI API does not return an accepted status
+
+            return Results.Accepted(value: new { req.TtsId });
         }
         // Creates a http 202 response to the VTA application, and sends the request body to the AI API (At this point no AI services are available, but when they are available, change the url in .env).
         // Invoke-RestMethod -Uri "http://localhost:8080/ai/tts" -Method POST -ContentType "application/json" -Body '{"text":"Hej, det her er en test.","ttsId":"3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34","originApp":"vta","lang":"da"}'
