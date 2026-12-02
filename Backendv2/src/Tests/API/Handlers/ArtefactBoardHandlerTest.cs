@@ -5,7 +5,7 @@ using Backendv2.DB.Data.Models.VTAModels;
 
 
 
-namespace Backendv2.src.Tests.API;
+namespace TestProject.API.Handlers; 
 
 public class ArtefactBoardHandlerTests
 {
