@@ -1,6 +1,3 @@
-using Backendv2.src.API.DTOs;
-using Backendv2.DB.Data;
-using Microsoft.EntityFrameworkCore;
 using Backendv2.DB.Data.Models.VTAModels;
 
 namespace Backendv2.src.API.Controllers;
@@ -34,14 +31,14 @@ public class ArtefactBoardHandler
 
 
     // Updates the position for an artefact on the board (PosX and PosY) 
-    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaContext Db)
+    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ArtefactId, float PosX, float PosY, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
         if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
-        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ArtefactId);
         if (ArtefactBoard is null) { return TypedResults.NotFound();}
 
         //The position is set to be the same as the values from the parameter (PosX and PosY) 
@@ -57,14 +54,14 @@ public class ArtefactBoardHandler
 
 
     //Updates the grid placement for an artefact (GridX and GridY) 
-    public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaContext Db)
+    public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ArtefactId, int GridX, int GridY, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
         if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
-        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ArtefactId);
         if (ArtefactBoard is null) { return TypedResults.NotFound();}
 
         //The grid is set to be the same as the values from the parameter (GridX and GridY) 
@@ -79,14 +76,14 @@ public class ArtefactBoardHandler
     }
 
 
-    public static async Task<IResult> DeleteArtefactFromBoard(int UserId, int BoardId, int ImageId, VtaContext Db)
+    public static async Task<IResult> DeleteArtefactFromBoard(int UserId, int BoardId, int ArtefactId, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
         if (User is null) { return TypedResults.NotFound();}
 
         //Finds the board and artefact from the relation
-        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ImageId);
+        var ArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ArtefactId);
         if (ArtefactBoard is null) { return TypedResults.NotFound();}
         
         //Deletes the ArtefactBoard relation 
