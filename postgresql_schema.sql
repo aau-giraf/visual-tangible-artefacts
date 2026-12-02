@@ -33,7 +33,9 @@ CREATE FOREIGN TABLE "image" (
 SERVER foreign_server
 OPTIONS (schema_name 'public', table_name 'image');
 
+-- sequences for artefact and board, so id starts with 1.
 CREATE SEQUENCE "board_id_seq" AS INTEGER START WITH 1;
+CREATE SEQUENCE "artefact_id_seq" AS INTEGER START WITH 1;
 
 -- Local user table to store user IDs from the foreign "user" table
 CREATE TABLE "local_user" ("id" INTEGER PRIMARY KEY);
@@ -43,12 +45,11 @@ CREATE TABLE "local_image" ("id" INTEGER PRIMARY KEY);
 
 -- User settings
 CREATE TABLE "userSettings" (
-  "userId"      INT         NOT NULL,
-  "contrast"    BOOLEAN     NOT NULL DEFAULT false,
-  "lightmode"   BOOLEAN     NOT NULL DEFAULT true,
-  "darkmode"    BOOLEAN     NOT NULL DEFAULT false,
-  "language"    VARCHAR(10) NOT NULL DEFAULT 'dk',
-  "sentenceBar" BOOLEAN     NOT NULL DEFAULT false,
+  "userId"            INT         NOT NULL,
+  "contrast"          BOOLEAN     NOT NULL DEFAULT false,
+  "lightDarkMode"     BOOLEAN     NOT NULL DEFAULT true,
+  "language"          VARCHAR(10) NOT NULL DEFAULT 'dk',
+  "sentenceBar"       BOOLEAN     NOT NULL DEFAULT false,
   FOREIGN KEY ("userId") REFERENCES "local_user" ("id") ON DELETE CASCADE
 );
 
@@ -63,6 +64,7 @@ CREATE TABLE "board" (
 
 -- Artefact
 CREATE TABLE "artefact" (
+  "id"       INT NOT NULL DEFAULT nextval('artefact_id_seq'), 
   "imageId"  INT NOT NULL,
   "useCount" INT NOT NULL DEFAULT 0,
   FOREIGN KEY ("imageId") REFERENCES "local_image" ("id") ON DELETE CASCADE
@@ -70,14 +72,14 @@ CREATE TABLE "artefact" (
 
 -- Artefact-board
 CREATE TABLE "artefact-board" (
-  "boardId" INT   NOT NULL,
-  "imageId" INT   NOT NULL,
-  "posX"    FLOAT NOT NULL,
-  "posY"    FLOAT NOT NULL,
-  "gridX"   INT   NOT NULL,
-  "gridY"   INT   NOT NULL,
+  "boardId"     INT   NOT NULL,
+  "artefactId"  INT   NOT NULL,
+  "posX"        FLOAT NOT NULL,
+  "posY"        FLOAT NOT NULL,
+  "gridX"       INT   NOT NULL,
+  "gridY"       INT   NOT NULL,
   FOREIGN KEY ("boardId") REFERENCES "board"("id") ON DELETE CASCADE,
-  FOREIGN KEY ("imageId") REFERENCES "local_image"("id") ON DELETE CASCADE
+  FOREIGN KEY ("artefactId") REFERENCES "artefact"("id") ON DELETE CASCADE
 );
 
 -- Populate the database with some initial data
@@ -89,5 +91,5 @@ INSERT INTO "board" ("id", "userId", "name") VALUES
   (1, (SELECT "id" FROM "local_user"), 'Goat') ON CONFLICT DO NOTHING;
 INSERT into "artefact" ("imageId") VALUES
   ((SELECT "id" FROM "local_image")) ON CONFLICT DO NOTHING;
-INSERT into "artefact-board" ("boardId", "imageId", "posX", "posY", "gridX", "gridY") VALUES
-  ((SELECT "id" FROM "board"), (SELECT "id" FROM "local_image"), 34.1, 19.23, 2, 1) ON CONFLICT DO NOTHING;
+INSERT into "artefact-board" ("boardId", "artefactId", "posX", "posY", "gridX", "gridY") VALUES
+  ((SELECT "id" FROM "board"), (SELECT "id" FROM "artefact"), 34.1, 19.23, 2, 1) ON CONFLICT DO NOTHING;
