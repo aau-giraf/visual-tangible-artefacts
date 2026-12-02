@@ -31,30 +31,36 @@ None.
   "role": "teacher"
 }
 ```
+
 ---
 
-## Get all users
+## Login for a user
 
-`GET /users`
-
-### Response - `200 OK`
+### Request body
 
 ```json
 {
-  "id": 0,
   "username": "string",
-  "email": "user@example.com",
-  "first_name": "string",
-  "last_name": "string",
-  "role": "teacher"
+  "password": "string"
 }
+```
+
+### Response - `200 ok`
+
+```json
+{
+  "firstname": "string",
+  "lastname": "string",
+  "username": "string"
+}
+
 ```
 
 ---
 
 ## Register a user
 
-`POST /auth/register`
+`POST /users/auth/register`
 
 ### Request body
 

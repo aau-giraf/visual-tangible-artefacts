@@ -3,7 +3,6 @@ using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers;
 using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
-using Backendv2.src.API.Routes.Users;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,7 +22,16 @@ var builder = WebApplication.CreateBuilder(args);
 //Adds the VTA databse context to the application 
 builder.Services.AddDbContext<VtaContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("VTAConnectionString"))
-        .LogTo(Console.WriteLine, LogLevel.Information)); // prints SQL to console
+           .LogTo(Console.WriteLine, LogLevel.Information)
+           ); // prints SQL to console
+
+// Adds the HttpClient service to the application, which allows for making HTTP requests to the external Core API.
+// note: The base address for the Core API is set to "http://localhost:8080/", 
+// which should be updated to the actual address of the Core API in a production environment.
+builder.Services.AddHttpClient("CoreAPI", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:8080/");
+});
 
 //Adds the DummyCore databse context to the application
 builder.Services.AddDbContext<DummyCoreContext>(options =>
@@ -40,7 +48,9 @@ builder.Services.AddHttpClient<TtsHandler>(c =>
 
 var app = builder.Build();
 
+
 app.UseHttpsRedirection();
+app.UseForwardedHeaders();
 
 // Temporary DB smoke tests (only in Development)
 if (app.Environment.IsDevelopment())
@@ -52,11 +62,11 @@ if (app.Environment.IsDevelopment())
 }
 
 
-app.MapGroup("/users/{id}/boards")
-    .MapBoardsRoutes();
-
 app.MapGroup("/users")
     .MapUsersRoutes();
+
+app.MapGroup("/users/{id}/boards")
+    .MapBoardsRoutes();
 
 app.MapGroup("/users/{id}/boards/{boardid}/images")
     .MapArtefactRoutes();
