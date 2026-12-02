@@ -57,7 +57,6 @@ class TalkingMatState extends State<TalkingMat>
   bool isGestureInsideMat = false;
   bool _isDraggingOverTrashCan = false;
   bool _isHoveringTrashCan = false;
-  final bool _isPlayingAllSounds = false;
   BoardArtefact? _draggedArtifactBeingDeleted;
   // Track if any artifact is currently being dragged to prevent size updates
   final bool _isDragging = false;

@@ -372,7 +372,7 @@ class AddPicturePage extends StatelessWidget {
                             FilePickerResult? result =
                                 await FilePicker.platform.pickFiles();
                             if (result != null) {
-                              File file = File(result.files.single.path!);
+                              
                             } else {
                               _log.info("Ingen fil valgt");
                             }

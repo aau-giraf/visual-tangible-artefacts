@@ -38,7 +38,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
   String boardId = '';
   bool isOwner = false;
   bool _isInitialized = false;
-  bool _hasVideo = false;
 
   @override
   void didChangeDependencies() {
@@ -49,7 +48,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
       if (args is Map<String, dynamic>) {
         sessionId = args['sessionId'] as String;
         boardId = args['boardId'] as String;
-        _hasVideo = args['hasVideo'] as bool? ?? false;
       } else {
         // Fallback: extract session ID if passed as string
         sessionId = args is String ? args : '';
