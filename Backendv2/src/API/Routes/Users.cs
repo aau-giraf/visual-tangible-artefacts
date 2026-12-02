@@ -1,4 +1,5 @@
 using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers.UserSettingsHandler;
 using Backendv2.src.API.DTOs.userSettingsDto;
 
@@ -45,13 +46,13 @@ public static class usersRoutes
         
         // GET: /users/{id}/settings
         // Get user settings
-        group.MapGet("/{UserId}/settings", (int UserId, VtaDevContext Db) => (
+        group.MapGet("/{UserId}/settings", (int UserId, VtaContext Db) => (
             UserSettingsHandler.GetUserSettings(UserId, Db)
         ));
         
         // PATCH: /users/{id}/settings
         // Update user settings
-        group.MapPatch("/{userId}/settings", (int UserId, UserSettingsDto InputUsersetting, VtaDevContext Db) => (
+        group.MapPatch("/{userId}/settings", (int UserId, UserSettingsDto InputUsersetting, VtaContext Db) => (
             UserSettingsHandler.UpdateUserSettings(UserId, InputUsersetting, Db)
         ));
 
