@@ -24,12 +24,18 @@ public class UserSettingsHandler
         // If the user is not in the database then return 404
         if (User is null) {return TypedResults.NotFound();}
 
-        
+
+        if (InputUsersetting.Language is null)
+        {
+            return TypedResults.BadRequest("Language is required");
+        }
+
+
         // Take the input and update only the fields that was given 
-        if (InputUsersetting.Contrast) { User.Contrast = InputUsersetting.Contrast; }
-        if (InputUsersetting.LightDarkmode) { User.LightDarkmode = InputUsersetting.LightDarkmode; }
-        if (InputUsersetting.Language is not null) { User.Language = InputUsersetting.Language; }
-        if (InputUsersetting.SentenceBar) { User.SentenceBar = InputUsersetting.SentenceBar; }
+        if (InputUsersetting.Contrast != User.Contrast) { User.Contrast = InputUsersetting.Contrast; }
+        if (InputUsersetting.LightDarkmode != User.LightDarkmode) { User.LightDarkmode = InputUsersetting.LightDarkmode; }
+        if (InputUsersetting.Language != User.Language) { User.Language = InputUsersetting.Language; }
+        if (InputUsersetting.SentenceBar != User.SentenceBar) { User.SentenceBar = InputUsersetting.SentenceBar; }
 
 
         // Save the input into the database
