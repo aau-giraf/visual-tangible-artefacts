@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Backendv2.src.API.Routes.DTOs.ArtefactsDto;
 using System.Runtime.CompilerServices;
-using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 
 
 namespace Backendv2.src.API.Controllers.ArtefactHandler
@@ -16,15 +16,15 @@ namespace Backendv2.src.API.Controllers.ArtefactHandler
     {
         
         // Get specific artefact for a board.
-        public static async Task<IResult> GetArtefact(int imageId, int boardId, VtaDevContext db)
+        public static async Task<IResult> GetArtefact(int artefactId, int boardId, VtaContext db)
         {
             
-            var artefact = await db.Artefacts.FindAsync(imageId);
+            var artefact = await db.Artefacts.FindAsync(artefactId);
             //Checks if a relation between an artefact and board exists.
-            bool artefactsBoard = await db.ArtefactBoards
-                .AnyAsync(artefactBoard => artefactBoard.BoardId == boardId && artefactBoard.ImageId == imageId);
+            bool exists = await db.ArtefactBoards
+                .AnyAsync(artefactBoard => artefactBoard.BoardId == boardId && artefactBoard.ArtefactId == artefactId);
 
-            if (artefact != null && artefactsBoard == true){
+            if (artefact != null && exists){
 
                 return TypedResults.Ok(new ArtefactsDto(artefact));
             } else {
@@ -33,7 +33,7 @@ namespace Backendv2.src.API.Controllers.ArtefactHandler
         }
 
         // Gets all artefacts belonging to a board.
-        public static async Task<IResult> GetAllArtefacts(int boardId, VtaDevContext db)
+        public static async Task<IResult> GetAllArtefacts(int boardId, VtaContext db)
         {
     
             var artefacts = await db.Artefacts

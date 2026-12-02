@@ -1,6 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.DTOs.BoardsDto;
 
 namespace  Backendv2.src.API.Controllers.boardsController;
@@ -9,7 +9,7 @@ namespace  Backendv2.src.API.Controllers.boardsController;
 public class boardsController
 {
   //Finds a board then sees if the board exists and belongs to the selected user.
-    public static async Task<IResult> getBoard( int id, int boardId, VtaDevContext db)
+    public static async Task<IResult> getBoard( int id, int boardId, VtaContext db)
     {
 
         var board = await db.Boards.FindAsync(boardId);
@@ -26,7 +26,7 @@ public class boardsController
     }
 
  // Finds all the boards belonging to a selected user, then returns ok if the user has no board then returns an empty list.
-   public static async Task<IResult> getAllBoards(int id, VtaDevContext db)
+   public static async Task<IResult> getAllBoards(int id, VtaContext db)
        
     {
         var boards = await db.Boards
@@ -40,7 +40,7 @@ public class boardsController
 
 // Create a new board with a name and add it the user.
 
-    public static async Task<IResult> newBoard(int id, BoardsDto boardDto, VtaDevContext db)
+    public static async Task<IResult> newBoard(int id, BoardsDto boardDto, VtaContext db)
     {
     // creates a new board 
     var board = new Board

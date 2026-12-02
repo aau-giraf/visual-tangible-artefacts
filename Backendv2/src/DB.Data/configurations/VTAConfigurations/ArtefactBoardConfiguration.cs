@@ -10,7 +10,9 @@ public class ArtefactBoardConfiguration : IEntityTypeConfiguration<ArtefactBoard
 {
     public void Configure(EntityTypeBuilder<ArtefactBoard> entity)
     {
-        entity.HasNoKey().ToTable("artefact-board");
+        
+        entity.ToTable("artefact-board");
+        entity.HasKey(e => new { e.BoardId, e.ArtefactId});
 
         entity.Property(e => e.BoardId).HasColumnName("boardId");
         entity.Property(e => e.GridX).HasColumnName("gridX");
@@ -26,5 +28,7 @@ public class ArtefactBoardConfiguration : IEntityTypeConfiguration<ArtefactBoard
         entity.HasOne(d => d.Artefact).WithMany()
             .HasForeignKey(d => d.ArtefactId)
             .HasConstraintName("artefact-board_artefactId_fkey");
+
+        
     }
 }

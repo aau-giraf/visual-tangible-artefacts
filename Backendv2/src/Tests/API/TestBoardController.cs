@@ -1,6 +1,6 @@
 using Xunit;
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers.boardsController;
 using Backendv2.src.API.DTOs.BoardsDto;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -10,13 +10,13 @@ namespace Tests;
 public class BoardscontrollerTests
 {
 
-    private static VtaDevContext CreateContext(string TestDatabase)
+    private static VtaContext CreateContext(string TestDatabase)
     {
-        var options = new DbContextOptionsBuilder<VtaDevContext>()
+        var options = new DbContextOptionsBuilder<VtaContext>()
            .UseInMemoryDatabase(TestDatabase)
            .Options;
 
-        return new VtaDevContext(options);
+        return new VtaContext(options);
     }
 
 [Fact]

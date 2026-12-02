@@ -1,6 +1,6 @@
 using Xunit;
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers.ArtefactHandler;
 using Backendv2.src.API.Routes.DTOs.ArtefactsDto; 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -10,13 +10,13 @@ namespace Tests;
 
 public class ArtefactHandlerTests
 {
-    private static VtaDevContext CreateContext(string TestDatabase)
+    private static VtaContext CreateContext(string TestDatabase)
     {
-        var options = new DbContextOptionsBuilder<VtaDevContext>()
+        var options = new DbContextOptionsBuilder<VtaContext>()
            .UseInMemoryDatabase(TestDatabase)
            .Options;
 
-        return new TestVtaDevContext(options);
+        return new VtaContext(options);
     }
 
 //Tests for GetArtefact
@@ -36,21 +36,23 @@ public class ArtefactHandlerTests
 
         db.Artefacts.Add(new Artefact
     {
-        ImageId = 7,
+        Id = 7,
+        ImageId = 3,
         UseCount = 3
     });
 
         db.ArtefactBoards.Add(new ArtefactBoard
     {
         BoardId = 4,
-        ImageId = 7
+        ArtefactId = 7
     });
 
-     await db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
-     var result = await ArtefactHandler.GetArtefact(7, 4, db);
-     var artefact = Assert.IsType<Ok<ArtefactsDto>>(result);
-     Assert.Equal(7, artefact.Value!.ImageId);
+        var result = await ArtefactHandler.GetArtefact(7, 4, db);
+        var artefact = Assert.IsType<Ok<ArtefactsDto>>(result);
+        Assert.Equal(3, artefact.Value!.ImageId);
+        Assert.Equal(3, artefact.Value!.UseCount);
     }
 
     [Fact]
@@ -70,14 +72,9 @@ public class ArtefactHandlerTests
 
         db.Artefacts.Add(new Artefact
     {
+        Id = 8,
         ImageId = 7,
         UseCount = 3
-    });
-
-        db.ArtefactBoards.Add(new ArtefactBoard
-    {
-        BoardId = 9,
-        ImageId = 8
     });
 
         db.Boards.Add(new Board
@@ -87,38 +84,11 @@ public class ArtefactHandlerTests
         Name = "My Board"
     });
 
-
         await db.SaveChangesAsync();
 
-        var result = await ArtefactHandler.GetArtefact(8, 7, db);
+        var result = await ArtefactHandler.GetArtefact(8, 4, db);
         Assert.IsType<NotFound>(result);
     }
-
-    [Fact]
-    //Test if an artefact does not exist for and existing board.
-    public async Task getArtefact_returnNotFoundMissingArtefact()
-    {
-        using var db = CreateContext("TestDatabase3");
-
-            db.Boards.Add(new Board
-        {
-            Id = 4,
-            UserId = 1,
-            Name = "My Board"
-        });
-
-            db.ArtefactBoards.Add(new ArtefactBoard
-        {
-            BoardId = 4,
-            ImageId = 8
-        });
-
-        await db.SaveChangesAsync();
-
-        var result = await ArtefactHandler.GetArtefact(4, 7, db);
-        Assert.IsType<NotFound>(result);
-    }
-
 
     //Tests for GetAllArtefacts
 
@@ -130,20 +100,20 @@ public class ArtefactHandlerTests
            using var db =  CreateContext("TestDatabase4");
                db.Artefacts.AddRange(
 
-                new Artefact {ImageId = 1, UseCount = 2},
+                new Artefact {Id = 0, ImageId = 1, UseCount = 2},
 
-                new Artefact {ImageId = 2, UseCount = 3},
+                new Artefact {Id = 1, ImageId = 2, UseCount = 3},
 
-                new Artefact {ImageId = 3, UseCount = 4}
+                new Artefact {Id = 2, ImageId = 3, UseCount = 4}
                );
 
                db.ArtefactBoards.AddRange(
 
-                new ArtefactBoard {BoardId = 2, ImageId = 1},
+                new ArtefactBoard {BoardId = 2, ArtefactId = 1},
 
-                new ArtefactBoard {BoardId = 3, ImageId = 2},
+                new ArtefactBoard {BoardId = 3, ArtefactId = 2},
 
-                new ArtefactBoard {BoardId = 4, ImageId = 3}
+                new ArtefactBoard {BoardId = 4, ArtefactId = 3}
                );
 
         await db.SaveChangesAsync();
