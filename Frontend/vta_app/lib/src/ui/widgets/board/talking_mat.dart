@@ -775,7 +775,7 @@ class TalkingMatState extends State<TalkingMat>
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   spreadRadius: 2,
                   blurRadius: 2,
                   offset: const Offset(0, 4),
@@ -842,10 +842,10 @@ class TalkingMatState extends State<TalkingMat>
                                   decoration: BoxDecoration(
                                     color:
                                         const Color.fromARGB(255, 216, 216, 216)
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
+                                        color: Colors.black.withValues(alpha: 0.2),
                                         blurRadius: 15,
                                         spreadRadius: 2,
                                         offset: const Offset(0, 6),
@@ -1082,7 +1082,7 @@ class TalkingMatState extends State<TalkingMat>
           },
           style: IconButton.styleFrom(
             backgroundColor: Colors.transparent,
-            hoverColor: const Color.fromARGB(255, 244, 0, 0).withOpacity(0.9),
+            hoverColor: const Color.fromARGB(255, 244, 0, 0).withValues(alpha: 0.9),
             shape: const CircleBorder(),
           ),
         ),
