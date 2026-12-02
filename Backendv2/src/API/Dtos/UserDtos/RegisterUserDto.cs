@@ -1,4 +1,3 @@
-
 namespace Backendv2.src.API.Dtos.UserDtos;
 
 public class RegisterUserDto
