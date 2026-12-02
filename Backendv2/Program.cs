@@ -1,5 +1,6 @@
 ﻿using Backendv2.DB.Data.Models.DummyCoreModels;
 using Backendv2.DB.Data.Models.VTAModels;
+using Backendv2.src.API.Controllers;
 using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
 using Backendv2.src.API.Routes.Users;
@@ -13,15 +14,28 @@ Env.TraversePath().Load();
 var builder = WebApplication.CreateBuilder(args);
 
 
+// ---------------------------------------------------------------------------
+// Service registration
+// All services are registered here. Connection strings and external URLs are
+// read from configuration (.env), so nothing environment-specific is hardcoded.
+// ---------------------------------------------------------------------------
+
 //Adds the VTA databse context to the application 
 builder.Services.AddDbContext<VtaContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("VTAConnectionString"))
         .LogTo(Console.WriteLine, LogLevel.Information)); // prints SQL to console
 
+//Adds the DummyCore databse context to the application
 builder.Services.AddDbContext<DummyCoreContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DummyCoreConnectionString"))
         .LogTo(Console.WriteLine, LogLevel.Information)); // prints SQL to console
 
+//Adds the TTS handler and its HttpClient to the application, pointed at the AI API
+builder.Services.AddHttpClient<TtsHandler>(c =>
+    c.BaseAddress = new Uri(builder.Configuration["AI_API_URL"]
+    ?? throw new InvalidOperationException("AI_API_URL is not set"))); // Throws on first use if AI_API_URL is not defined in .env
+
+// ---------------------------------------------------------------------------
 
 
 var app = builder.Build();
@@ -46,6 +60,9 @@ app.MapGroup("/users")
 
 app.MapGroup("/users/{id}/boards/{boardid}/images")
     .MapArtefactRoutes();
+
+app.MapGroup("/ai")
+    .MapTtsRoutes();
 
 app.Run();
 
