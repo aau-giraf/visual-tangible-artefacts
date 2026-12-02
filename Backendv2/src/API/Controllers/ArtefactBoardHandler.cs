@@ -1,20 +1,21 @@
 using Backendv2.src.API.DTOs;
 using Backendv2.DB.Data;
 using Microsoft.EntityFrameworkCore;
+using Backendv2.DB.Data.Models.VTAModels;
 
 namespace Backendv2.src.API.Controllers;
 
 public class ArtefactBoardHandler
 {
     //Creates an ArtefactBaord 
-    public static async Task<IResult> CreateArtefactBoard(int BoardId, int ImageId, VtaDevContext Db)
+    public static async Task<IResult> CreateArtefactBoard(int BoardId, int ArtefactId, VtaContext Db)
     {
         //BoardId and ImageId is from the parameters. 
         //The rest is set to 1 as default 
         var ArtefactBoard = new ArtefactBoard
         {
             BoardId = BoardId,
-            ImageId = ImageId,
+            ArtefactId = ArtefactId,
             PosX = 1,
             PosY = 1,
             GridX = 1,
@@ -33,7 +34,7 @@ public class ArtefactBoardHandler
 
 
     // Updates the position for an artefact on the board (PosX and PosY) 
-    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaDevContext Db)
+    public static async Task<IResult> UpdatePositionForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, float PosX, float PosY, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
@@ -59,7 +60,7 @@ public class ArtefactBoardHandler
 
 
     //Updates the grid placement for an artefact (GridX and GridY) 
-    public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaDevContext Db)
+    public static async Task<IResult> UpdateGridForAnArtefactOnABoard(int UserId, int BoardId, int ImageId, int GridX, int GridY, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
@@ -84,7 +85,7 @@ public class ArtefactBoardHandler
     }
 
 
-    public static async Task<IResult> DeleteArtefactFromBoard(int UserId, int BoardId, int ImageId, VtaDevContext Db)
+    public static async Task<IResult> DeleteArtefactFromBoard(int UserId, int BoardId, int ImageId, VtaContext Db)
     {
         //Finds the user with UserId in Boards 
         var User = await Db.Boards.FindAsync(UserId);
