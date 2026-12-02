@@ -48,9 +48,6 @@ public class ArtefactBoardHandler
         ArtefactBoard.PosX = PosX;
         ArtefactBoard.PosY = PosY;
 
-        //Adds the variable ArtefactBoard to the database 
-        Db.ArtefactBoards.Add(ArtefactBoard);
-
         //Save the changes to the database 
         await Db.SaveChangesAsync();
 
@@ -73,9 +70,6 @@ public class ArtefactBoardHandler
         //The grid is set to be the same as the values from the parameter (GridX and GridY) 
         ArtefactBoard.GridX = GridX;
         ArtefactBoard.GridY = GridY;
-
-        //Adds the variable ArtefactBoard to the database 
-        Db.ArtefactBoards.Add(ArtefactBoard);
 
         //Save the changes to the database 
         await Db.SaveChangesAsync();
