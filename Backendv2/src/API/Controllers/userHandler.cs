@@ -111,31 +111,7 @@ namespace Backendv2.src.API.Handler
             // If the password change was successful, return an OK result.
             return TypedResults.Ok();
         }
-
-        public static async Task<IResult> GetUserSettings(int Id, VtaDevContext Db)
-        {
-            return await Db.UserSettings.FindAsync(Id)
-                is UserSetting UserSetting
-                    ? TypedResults.Ok(UserSetting)
-                    : TypedResults.NotFound();
-        }
-
-        public static async Task<IResult> UpdateUserSettings(int Id, UserSettingsDto UserSettingsDto, VtaDevContext Db)
-
-        {
-            var UserSetting = await Db.UserSettings.FindAsync(Id);
-            if (UserSetting is null) return TypedResults.NotFound();
-
-            UserSetting.Lightmode = UserSettingsDto.Lightmode;
-            UserSetting.Darkmode = UserSettingsDto.Darkmode;
-            UserSetting.Contrast = UserSettingsDto.Contrast;
-            UserSetting.Language = UserSettingsDto.Language;
-            UserSetting.SentenceBar = UserSettingsDto.SentenceBar;
-
-            await Db.SaveChangesAsync();
-            return TypedResults.NoContent();
-        }
-
+        
         // Login user sends the req to Core and if we get an error from them we send it back down
         public static async Task<IResult> LoginUser(
             HttpClient Core, HttpContext context, LoginUserDto request)
