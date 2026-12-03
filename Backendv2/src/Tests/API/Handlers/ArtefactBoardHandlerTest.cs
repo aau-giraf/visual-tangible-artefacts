@@ -19,31 +19,64 @@ public class ArtefactBoardHandlerTests
     }
 
 
+    // GetArtefactBoard
     [Fact]
-    public async Task GetArtefactBoardRelation()
-    {
-
-    }
+    public async Task GetArtefactBoard_ReturnsOk_WhenRelationExists() { }
 
     [Fact]
-    public async Task GetGridDefaultValue()
-    {
+    public async Task GetArtefactBoard_ReturnsNotFound_WhenRelationDoesNotExist() { }
 
-    }
 
+
+    // CreateArtefactBoard
+    [Fact]
+    public async Task CreateArtefactBoard_PersistsRelation_WithDefaultPositionAndGrid() { }
 
     [Fact]
-    public async Task UpdateGrid()
-    {
+    public async Task CreateArtefactBoard_Throws_WhenRelationAlreadyExists() { }
 
-    }
 
+
+    // UpdatePositionForAnArtefactOnABoard
+    [Fact]
+    public async Task UpdatePosition_UpdatesPosXAndPosY_WhenUserAndRelationExist() { }
 
     [Fact]
-    public async Task DeleteArtefactBoardRelation()
-    {
+    public async Task UpdatePosition_ReturnsNotFound_WhenUserDoesNotExist() { }
 
-    }
+    [Fact]
+    public async Task UpdatePosition_ReturnsNotFound_WhenRelationDoesNotExist() { }
+
+    [Fact]
+    public async Task UpdatePosition_DoesNotChangeOtherRelations() { }
+
+
+
+
+    // UpdateGridForAnArtefactOnABoard
+    [Fact]
+    public async Task UpdateGrid_UpdatesGridXAndGridY_WhenUserAndRelationExist() { }
+
+    [Fact]
+    public async Task UpdateGrid_ReturnsNotFound_WhenUserDoesNotExist() { }
+
+    [Fact]
+    public async Task UpdateGrid_ReturnsNotFound_WhenRelationDoesNotExist() { }
+
+
+
+    // DeleteArtefactFromBoard
+    [Fact]
+    public async Task DeleteArtefactFromBoard_RemovesRelation_WhenUserAndRelationExist() { }
+
+    [Fact]
+    public async Task DeleteArtefactFromBoard_ReturnsNotFound_WhenUserDoesNotExist() { }
+
+    [Fact]
+    public async Task DeleteArtefactFromBoard_ReturnsNotFound_WhenRelationDoesNotExist() { }
+
+    [Fact]
+    public async Task DeleteArtefactFromBoard_DoesNotRemoveOtherRelations() { }
 
 }
 
