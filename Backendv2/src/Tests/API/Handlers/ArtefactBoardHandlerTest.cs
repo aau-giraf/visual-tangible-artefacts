@@ -1,5 +1,6 @@
 using Backendv2.DB.Data;
 using Backendv2.DB.Data.Models.VTAModels;
+using Backendv2.src.API.DTOs;
 using Backendv2.src.API.Handlers.ArtefactBoardHandler;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -71,7 +72,7 @@ public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
     public async Task GetArtefactBoardOk200()
     {
         var result = await ArtefactBoardHandler.GetArtefactBoard(999999999, 999999999, Db);
-        Assert.IsType<Ok<ArtefactBoard>>(result);
+        Assert.IsType<Ok<ArtefactBoardDto>>(result);
     }
 
 
@@ -94,7 +95,7 @@ public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
     public async Task CreateArtefactBoardOk200() 
     {
         var result = await ArtefactBoardHandler.CreateArtefactBoard(999999999, 888888888, Db);
-        Assert.IsType<Ok<ArtefactBoard>>(result);
+        Assert.IsType<Ok>(result);
     }
 
     [Fact]
@@ -117,7 +118,7 @@ public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
     public async Task UpdatePositionOk200() 
     {
         var result = await ArtefactBoardHandler.UpdatePositionForAnArtefactOnABoard(999999999, 999999999, 999999999, 2.0f, 2.0f, Db);
-        Assert.IsType<Ok<ArtefactBoard>>(result);
+        Assert.IsType<Ok>(result);
     }
 
     [Fact]
@@ -149,9 +150,9 @@ public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
     public async Task UpdateGridOk200() 
     {
         var result = await ArtefactBoardHandler.UpdateGridForAnArtefactOnABoard(999999999, 999999999, 999999999, 2, 2, Db);
-        Assert.IsType<Ok<ArtefactBoard>>(result);
+        Assert.IsType<Ok>(result);
     }
-
+    
     [Fact]
     public async Task UpdateGridUserDoesNotExist() 
     {
