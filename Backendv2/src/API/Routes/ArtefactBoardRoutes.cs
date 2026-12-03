@@ -1,8 +1,7 @@
-﻿namespace Backendv2.src.API.Routes;
-
-using Backendv2.src.API.Handlers.ArtefactBoardHandler;
+﻿using Backendv2.src.API.Handlers;
 using Microsoft.AspNetCore.Routing;
 
+namespace Backendv2.src.API.Routes;
 
 public static class ArtefactBoardRoutes
 {

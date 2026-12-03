@@ -2,7 +2,7 @@ using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.DTOs;
 
 
-namespace Backendv2.src.API.Handlers.ArtefactBoardHandler;
+namespace Backendv2.src.API.Handlers;
 
 /// <summary>
 /// This class handles the API requests related to the ArtefactBoard entity. It provides methods for retrieving, creating, updating, and deleting ArtefactBoard records in the database.
@@ -40,7 +40,7 @@ public static class ArtefactBoardHandler
         var existingArtefactBoard = await Db.ArtefactBoards.FindAsync(BoardId, ArtefactId);
         if (existingArtefactBoard != null) { return TypedResults.Conflict(); }
 
-        //BoardId and ImageId is from the parameters. 
+        //BoardId and ArtefactId is from the parameters. 
         //The rest is set to 1 as default 
         var ArtefactBoard = new ArtefactBoard
         {

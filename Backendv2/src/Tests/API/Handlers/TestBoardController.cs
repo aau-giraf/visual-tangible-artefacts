@@ -1,13 +1,12 @@
 using Xunit;
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data;
-using Backendv2.src.API.Controllers.boardsController;
+using Backendv2.src.API.Controllers;
 using Backendv2.src.API.DTOs.BoardsDto;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Backendv2.DB.Data.Models.VTAModels;
 
 //Backendv2/src/Tests/TestProject.csproj
-namespace Tests;
+namespace Tests.API.Handlers;
 public class BoardscontrollerTests
 {
 

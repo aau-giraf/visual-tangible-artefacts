@@ -1,12 +1,12 @@
+namespace Tests;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Backendv2.src.API.DTOs.userSettingsDto;
 using Backendv2.src.API.Controllers.UserSettingsHandler;
 using Xunit;
-
 using Backendv2.DB.Data.Models.VTAModels;
 
-namespace TestProject.API.Handlers;
 
 public class UserSettingsHandlerTests
 {
