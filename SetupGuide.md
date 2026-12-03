@@ -10,7 +10,8 @@ Repository: https://github.com/aau-giraf/visual-tangible-artefacts
 git clone https://github.com/aau-giraf/visual-tangible-artefacts.git
 ```
 
-After cloning, the backend is in the `Backendv2` folder inside the repository. Run the `dotnet` commands from there.
+After cloning, the backend is in the `Backendv2` folder inside the repository. 
+> **Tip:** Run the `dotnet` commands from there.
 
 ---
 
