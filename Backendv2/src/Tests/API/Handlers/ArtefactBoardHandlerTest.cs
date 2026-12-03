@@ -21,31 +21,31 @@ public class ArtefactBoardHandlerTests
 
     // GetArtefactBoard
     [Fact]
-    public async Task GetArtefactBoard_ReturnsOk_WhenRelationExists() { }
+    public async Task GetArtefactBoardOk200() { }
 
     [Fact]
-    public async Task GetArtefactBoard_ReturnsNotFound_WhenRelationDoesNotExist() { }
+    public async Task GetArtefactBoardDoesNotExist() { }
 
 
 
     // CreateArtefactBoard
     [Fact]
-    public async Task CreateArtefactBoard_PersistsRelation_WithDefaultPositionAndGrid() { }
+    public async Task CreateArtefactBoardOk200() { }
 
     [Fact]
-    public async Task CreateArtefactBoard_Throws_WhenRelationAlreadyExists() { }
+    public async Task CreateArtefactBoardRelationAlreadyExists() { }
 
 
 
     // UpdatePositionForAnArtefactOnABoard
     [Fact]
-    public async Task UpdatePosition_UpdatesPosXAndPosY_WhenUserAndRelationExist() { }
+    public async Task UpdatePositionOk200() { }
 
     [Fact]
-    public async Task UpdatePosition_ReturnsNotFound_WhenUserDoesNotExist() { }
+    public async Task UpdatePositionUserDoesNotExist() { }
 
     [Fact]
-    public async Task UpdatePosition_ReturnsNotFound_WhenRelationDoesNotExist() { }
+    public async Task UpdatePositionRelationDoesNotExist() { }
 
 
 
@@ -53,24 +53,24 @@ public class ArtefactBoardHandlerTests
 
     // UpdateGridForAnArtefactOnABoard
     [Fact]
-    public async Task UpdateGrid_UpdatesGridXAndGridY_WhenUserAndRelationExist() { }
+    public async Task UpdateGridOk200() { }
 
     [Fact]
-    public async Task UpdateGrid_ReturnsNotFound_WhenUserDoesNotExist() { }
+    public async Task UpdateGridUserDoesNotExist() { }
 
     [Fact]
-    public async Task UpdateGrid_ReturnsNotFound_WhenRelationDoesNotExist() { }
+    public async Task UpdateGridRelationDoesNotExist() { }
 
 
 
     // DeleteArtefactFromBoard
     [Fact]
-    public async Task DeleteArtefactFromBoard_RemovesRelation_WhenUserAndRelationExist() { }
+    public async Task DeleteArtefactFromBoardOk200() { }
 
     [Fact]
-    public async Task DeleteArtefactFromBoard_ReturnsNotFound_WhenUserDoesNotExist() { }
+    public async Task DeleteArtefactFromBoardUserDoesNotExist() { }
 
     [Fact]
-    public async Task DeleteArtefactFromBoard_ReturnsNotFound_WhenRelationDoesNotExist() { }
+    public async Task DeleteArtefactFromBoardRelationDoesNotExist() { }
 }
 
