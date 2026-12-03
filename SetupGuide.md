@@ -85,4 +85,51 @@ The API listens on `http://localhost:8080`. Stop it with `Ctrl+C`.
 
 
 
-## Step 6: 
+## Step 6: Commands to use 
+### .NET
+
+| Command | Description |
+| ------- | ----------- |
+| `dotnet --version` | Shows the installed .NET version on the host machine |
+| `dotnet run` | Runs the project from the current directory (e.g. `D:\...\visual-tangible-artefacts\Backendv2`) |
+| `dotnet clean` | Removes all build outputs, resources and packages created at compile time |
+| `dotnet restore` | Ensures all packages are retrieved for runtime |
+| `dotnet build` | Compiles the project so it can be run |
+| `dotnet test --project src/Tests/TestProject.csproj ` | Runs all tests for the project |
+
+### Docker
+
+Start the containers defined in the project's `docker-compose.yml`:
+
+```bash
+docker compose up -d
+```
+
+Removes all of the project's containers and their saved volumes:
+
+```bash
+docker compose down -v
+```
+
+### Testing Endpoints
+
+Endpoints can be tested from the command line or a page can be opened in the browser (you can only make GET requests in the browser). Replace `<insert a path here>` with the endpoint path.
+
+#### PowerShell (Windows)
+
+```powershell
+Invoke-RestMethod -Method Post   "http://localhost:8080/<insert a path here>"
+Invoke-RestMethod -Method Get    "http://localhost:8080/<insert a path here>"
+Invoke-RestMethod -Method Put    "http://localhost:8080/<insert a path here>"
+Invoke-RestMethod -Method Delete "http://localhost:8080/<insert a path here>"
+```
+
+#### curl (Linux / macOS)
+
+```bash
+curl -X POST   "http://localhost:8080/<insert a path here>"
+curl -X GET    "http://localhost:8080/<insert a path here>"
+curl -X PUT    "http://localhost:8080/<insert a path here>"
+curl -X DELETE "http://localhost:8080/<insert a path here>"
+```
+
