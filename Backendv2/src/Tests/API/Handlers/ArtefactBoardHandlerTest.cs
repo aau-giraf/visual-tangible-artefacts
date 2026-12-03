@@ -124,6 +124,7 @@ public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
     public async Task UpdatePositionUserDoesNotExist() 
     {
         var result = await ArtefactBoardHandler.UpdatePositionForAnArtefactOnABoard(888888888, 999999999, 999999999, 2.0f, 2.0f, Db);
+        Assert.IsType<NotFound>(result);
     }
 
     [Fact]
