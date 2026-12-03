@@ -5,6 +5,7 @@ using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+using Backendv2.src.API.Extensions;
 
 //Used to get the information from the .env file 
 Env.TraversePath().Load();
@@ -28,10 +29,16 @@ builder.Services.AddDbContext<VtaContext>(options =>
 // Adds the HttpClient service to the application, which allows for making HTTP requests to the external Core API.
 // note: The base address for the Core API is set to "http://localhost:8080/", 
 // which should be updated to the actual address of the Core API in a production environment.
+// This can be chnaged in the .env file by changing the value of the CORE_API_URL variable.
 builder.Services.AddHttpClient("CoreAPI", client =>
 {
-    client.BaseAddress = new Uri("http://localhost:8080/");
+    client.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
+        ?? throw new InvalidOperationException("CORE_API_URL is not set"));
 });
+
+// Adds JWT authentication to the application, using the configuration settings from the .env file.
+builder.Services.AddJwtAuth(builder.Configuration);
+
 
 //Adds the DummyCore databse context to the application
 builder.Services.AddDbContext<DummyCoreContext>(options =>
@@ -48,9 +55,17 @@ builder.Services.AddHttpClient<TtsHandler>(c =>
 
 var app = builder.Build();
 
-
-app.UseHttpsRedirection();
 app.UseForwardedHeaders();
+app.UseHttpsRedirection();
+
+
+// ---------------------------------------------------------------------------
+// Authentication and Authorization
+// The following lines are commented out for now, but should be uncommented when JWT authentication is implemented.
+// ---------------------------------------------------------------------------
+// app.UseAuthentication();
+// app.UseAuthorization();
+// ---------------------------------------------------------------------------
 
 // Temporary DB smoke tests (only in Development)
 if (app.Environment.IsDevelopment())
@@ -60,6 +75,14 @@ if (app.Environment.IsDevelopment())
     app.MapGroup("/dbtest")
         .MapDbTestRoutes();
 }
+
+// Add .RequireAuthorization() when JWT authentication is implemented
+// fx:
+/* 
+ * app.MapGroup("/users/{id}/boards")
+ *  .RequireAuthorization()
+ *  .MapBoardsRoutes();
+*/
 
 
 app.MapGroup("/users")
