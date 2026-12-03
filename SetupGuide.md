@@ -10,12 +10,10 @@ Repository: https://github.com/aau-giraf/visual-tangible-artefacts
 git clone https://github.com/aau-giraf/visual-tangible-artefacts.git
 ```
 
-After cloning, the backend is in the `Backendv2` folder inside the repository. 
-> **Tip:** Run the `dotnet` commands from there.
+The current backend is in the `Backendv2` folder inside the repository. The Backend folder is outdated, Backendv2 is the new and updated backend. 
+> **Tip:** Run the `dotnet` commands from Backendv2.
 
 ---
-
-
 
 ## Step 2: Requirements for the project to work
 
@@ -42,8 +40,6 @@ Install [Git](https://git-scm.com/install/).
 ---
 
 
-
-
 ## Step 3: Create the configuration files
 
 The project needs two config files that are not in the repository. Create each one by copying its `.example` file and renaming the copy.
@@ -60,12 +56,33 @@ Keep `.env` in the repository root. Docker Compose looks for it next to `docker-
 The default values work for local development, so you don't need to edit anything.
 
 
+## Step 4: Start the databases
 
+Make sure that Docker Desktop is running, then run this from the repository root:
 
-## Step 4: 
+```bash
+docker compose up -d
+```
 
+The first start using this command creates both databases from the SQL schema files and may take a little while to be created. To check that they are running use:
 
-## Step 5: 
+```bash
+docker compose ps
+```
+
+---
+
+## Step 5: Run the backend
+
+Go to the `Backendv2` folder and start the application:
+
+```bash
+cd .\Backendv2\
+dotnet run
+```
+
+The API listens on `http://localhost:8080`. Stop it with `Ctrl+C`.
+
 
 
 ## Step 6: 
