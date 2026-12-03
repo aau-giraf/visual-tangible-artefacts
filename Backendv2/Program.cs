@@ -33,7 +33,7 @@ builder.Services.AddDbContext<VtaContext>(options =>
 builder.Services.AddHttpClient("CoreAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
-        ?? throw new InvalidOperationException("CORE_API_URL is not set"));
+        ?? throw new InvalidOperationException("CORE_API_URL"));
 });
 
 // Adds JWT authentication to the application, using the configuration settings from the .env file.
