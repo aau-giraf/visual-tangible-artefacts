@@ -47,8 +47,6 @@ public class ArtefactBoardHandlerTests
     [Fact]
     public async Task UpdatePosition_ReturnsNotFound_WhenRelationDoesNotExist() { }
 
-    [Fact]
-    public async Task UpdatePosition_DoesNotChangeOtherRelations() { }
 
 
 
@@ -74,9 +72,5 @@ public class ArtefactBoardHandlerTests
 
     [Fact]
     public async Task DeleteArtefactFromBoard_ReturnsNotFound_WhenRelationDoesNotExist() { }
-
-    [Fact]
-    public async Task DeleteArtefactFromBoard_DoesNotRemoveOtherRelations() { }
-
 }
 
