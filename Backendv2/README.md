@@ -1,4 +1,4 @@
-# VTA Backend v2
+# VTA Backend
 
 Backend API for **VTA (Visual Tangible Artefacts)**, part of the GIRAF ecosystem. VTA is a communication tool built around boards of visual artefacts: each artefact is a card with an image, a label and an optional sound. This project is the REST API that stores and serves users, boards, artefacts and settings, and generates text-to-speech audio through the AI API.
 
@@ -56,7 +56,7 @@ HTTP request → Route group (src/API/Routes) → Handler (src/API/Controllers) 
 ```
 
 - **Routes**: map HTTP verbs and paths, one file per feature.
-- **Handlers**: contain the logic for a feature (artefacts, auth, boards, users, user settings, TTS). Despite the folder name `Controllers`, the API uses Minimal API routing.
+- **Handlers**: contain the logic for a feature (artefacts, auth, boards, users, user settings, TTS).
 - **DTOs**: separate API request/response shapes from database entities.
 - **Data layer**: `VtaContext` holds the VTA entities (artefacts, boards, artefact-board links, images, local images, local users, users, user settings). `DummyCoreContext` holds placeholder Core entities (citizens, non-citizens, classes, organizations, users, user roles, images).
 

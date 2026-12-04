@@ -13,34 +13,34 @@ public static class UsersRoutes
     {
         // POST: /auth/register
         // Register a user 
-        group.MapPost("/auth/register", (IHttpClientFactory factory, RegisterUserDto Request) => 
-            UserHandler.CreateUser(factory.CreateClient("CoreAPI"), Request));
+        group.MapPost("/auth/register", (UserHandler UserHandler, RegisterUserDto Request) => 
+            UserHandler.CreateUser(Request));
         
         // POST: /login
         // Login a user
-        group.MapPost("/login", (IHttpClientFactory factory, HttpContext context, LoginUserDto Request) => 
-            UserHandler.LoginUser(factory.CreateClient("CoreAPI"), context, Request));
+        group.MapPost("/login", (UserHandler UserHandler, HttpContext context, LoginUserDto Request) => 
+            UserHandler.LoginUser(context, Request));
 
         // GET: /users/{UserId}
         // Get specific user by ID
-        group.MapGet("/{UserId}", (IHttpClientFactory factory, int UserId) =>
-            UserHandler.GetUserByUsername(factory.CreateClient("CoreAPI"), UserId));
+        group.MapGet("/{UserId}", (UserHandler UserHandler, int UserId) =>
+            UserHandler.GetUserByUsername(UserId));
 
         // PATCH: /users/{id}
         // Update a specic user
-        group.MapPatch("/{UserId}", (IHttpClientFactory factory, UpdateUserDto Request, int UserId) => 
-            UserHandler.UpdateUser(factory.CreateClient("CoreAPI"), Request, UserId));
+        group.MapPatch("/{UserId}", (UserHandler UserHandler, UpdateUserDto Request, int UserId) => 
+            UserHandler.UpdateUser(Request, UserId));
 
         // DELETE: /users/{id}
         // Delete a specific user
-        group.MapDelete("/{UserId}", (IHttpClientFactory factory, int UserId) => 
-            UserHandler.DeleteUser(factory.CreateClient("CoreAPI"), UserId));
+        group.MapDelete("/{UserId}", (UserHandler UserHandler, int UserId) => 
+            UserHandler.DeleteUser(UserId));
         
         
         // PUT: /users/{id}/password
         // Specific user can change password
-        group.MapPut("/{userId}/password", (IHttpClientFactory factory, ChangeUserPasswordDto Request, int userId) => 
-            UserHandler.ChangeUserPassword(factory.CreateClient("CoreAPI"), Request, userId));
+        group.MapPut("/{userId}/password", (UserHandler UserHandler, ChangeUserPasswordDto Request, int userId) => 
+            UserHandler.ChangeUserPassword(Request, userId));
         
         // GET: /users/{id}/settings
         // Get user settings

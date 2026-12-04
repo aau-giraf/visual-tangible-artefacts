@@ -21,10 +21,14 @@ namespace Backendv2.src.API.Handler
 {
     public class UserHandler
     {
+        private readonly HttpClient Core;
+
+        public UserHandler(HttpClient http) => Core = http;
+
         // Gets user the user by username and sends the req to Core if we get an error from them we send it back down
         // Note: This method assumes that the Core API uses the user ID in the URL to identify which user to retrieve.
         // Note: This method does not give the jwt token and therfore will it fail in Core
-        public static async Task<IResult> GetUserByUsername(HttpClient Core, int UserId)
+        public async Task<IResult> GetUserByUsername(int UserId)
         {
             // Send the get request to Core.
             using HttpResponseMessage Response = await Core.GetAsync($"users/{UserId}");
@@ -42,7 +46,7 @@ namespace Backendv2.src.API.Handler
 
         // Creates the user and sends the req to Core if we get an error from them we send it back down
         // note: Does not work as Core dont yet have a route for creating a user, so this will always return a 404
-        public static async Task<IResult> CreateUser(HttpClient Core, RegisterUserDto Request)
+        public async Task<IResult> CreateUser(RegisterUserDto Request)
         {
             // Send the registration request to Core.
             using HttpResponseMessage Response = await Core.PostAsJsonAsync("users/auth/register", Request);
@@ -60,10 +64,10 @@ namespace Backendv2.src.API.Handler
 
         // Updates the user and sends the req to Core if we get an error from them we send it back down
         // Note: This method assumes that the Core API uses the user ID in the URL to identify which user to update.
-        public static async Task<IResult> UpdateUser(HttpClient Core, UpdateUserDto Request, int UserId)
+        public async Task<IResult> UpdateUser(UpdateUserDto Request, int UserId)
         {
             // Send the update request to Core.
-            using HttpResponseMessage Response = await Core.PatchAsJsonAsync($"/users/{UserId}", Request);
+            using HttpResponseMessage Response = await Core.PatchAsJsonAsync($"users/{UserId}", Request);
 
             // If Core rejects the update request (e.g. 400 for invalid input), pass the status and message back down.
             if (!Response.IsSuccessStatusCode)
@@ -78,10 +82,10 @@ namespace Backendv2.src.API.Handler
 
         // Deletes the user and sends the req to Core if we get an error from them we send it back down
         // Note: This method assumes that the Core API uses the user ID in the URL to identify which user to delete.
-        public static async Task<IResult> DeleteUser(HttpClient Core, int Id)
+        public async Task<IResult> DeleteUser(int Id)
         {
             // Send the delete request to Core.
-            using HttpResponseMessage Response = await Core.DeleteAsync($"/users/{Id}");
+            using HttpResponseMessage Response = await Core.DeleteAsync($"users/{Id}");
 
             // If Core rejects the delete request (e.g. 404 for user not found), pass the status and message back down.
             if (!Response.IsSuccessStatusCode)
@@ -96,10 +100,10 @@ namespace Backendv2.src.API.Handler
 
         // Changes the password for a specific user and sends the request to Core. If Core returns an error, it is passed back down.
         // Note: This method assumes that the Core API uses the user ID in the URL to identify which user's password to change.
-        public static async Task<IResult> ChangeUserPassword(HttpClient Core, ChangeUserPasswordDto ChangeUserPasswordDto, int Id)
+        public async Task<IResult> ChangeUserPassword(ChangeUserPasswordDto ChangeUserPasswordDto, int Id)
         {
             // Send the password change request to Core.
-            using HttpResponseMessage Response = await Core.PutAsJsonAsync($"/users/{Id}/password", ChangeUserPasswordDto);
+            using HttpResponseMessage Response = await Core.PutAsJsonAsync($"users/{Id}/password", ChangeUserPasswordDto);
 
             // If Core rejects the password change (e.g. 400 for invalid input), pass the status and message back down.
             if (!Response.IsSuccessStatusCode)
@@ -113,8 +117,7 @@ namespace Backendv2.src.API.Handler
         }
         
         // Login user sends the req to Core and if we get an error from them we send it back down
-        public static async Task<IResult> LoginUser(
-            HttpClient Core, HttpContext context, LoginUserDto request)
+        public async Task<IResult> LoginUser(HttpContext context, LoginUserDto request)
         {
             // Forward the login credentials to Core.
             using var response = await Core.PostAsJsonAsync("users/login", request);
