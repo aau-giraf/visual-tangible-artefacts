@@ -1,6 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.DTOs.BoardsDto;
 using Backendv2.DB.Data.Models.VTAModels;
 

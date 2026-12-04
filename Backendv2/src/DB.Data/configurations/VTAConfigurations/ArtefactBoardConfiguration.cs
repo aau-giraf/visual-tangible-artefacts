@@ -27,5 +27,7 @@ public class ArtefactBoardConfiguration : IEntityTypeConfiguration<ArtefactBoard
         entity.HasOne(d => d.Artefact).WithMany()
             .HasForeignKey(d => d.ArtefactId)
             .HasConstraintName("artefact-board_artefactId_fkey");
+
+        
     }
 }
