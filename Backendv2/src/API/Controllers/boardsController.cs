@@ -2,8 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.DTOs.BoardsDto;
+using Backendv2.DB.Data.Models.VTAModels;
 
-namespace  Backendv2.src.API.Controllers.boardsController;
+namespace  Backendv2.src.API.Controllers;
 
 
 public class boardsController

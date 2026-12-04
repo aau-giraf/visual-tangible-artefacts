@@ -1,4 +1,5 @@
 using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers.UserSettingsHandler;
 using Backendv2.src.API.DTOs.userSettingsDto;
 

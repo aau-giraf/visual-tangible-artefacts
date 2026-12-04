@@ -5,6 +5,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backendv2.DB.Data.Models.VTAModels;
 
+/// <summary>
+/// The VtaContext class represents the database context for the VTA (Visual Tangible Artefacts) application. 
+/// It is responsible for managing the connection to the PostgreSQL database and providing access to the various entity sets (tables) 
+/// defined in the application, such as Artefacts, Boards, Users, and their relationships. 
+/// This class is generated using Entity Framework Core scaffolding based on the existing database schema.
+/// </summary>
 public partial class VtaContext : DbContext
 {
     public VtaContext()

@@ -260,3 +260,94 @@ No response body.
 ```
 
 ---
+
+
+# Artefact Board
+
+
+## Get an artefact's placement on a board
+
+`GET /users/{userId}/boards/{boardId}/images/{imageId}/placement`
+
+### Response - `200 OK`
+
+```json
+{
+  "boardId": "int",
+  "artefactId": "int",
+  "posX": "float",
+  "posY": "float",
+  "gridX": "int",
+  "gridY": "int"
+}
+```
+
+### Response - `404 Not Found`
+
+---
+
+## Add an artefact to a board
+
+`POST /users/{userId}/boards/{boardId}/images`
+
+### Request body
+
+```json
+{
+  "artefactId": "int"
+}
+```
+
+### Response - `200 OK` (or `201 Created`)
+
+### Response - `409 Conflict`
+
+The artefact is already on the board.
+
+---
+
+## Update the position of an artefact on a board
+
+`PATCH /users/{userId}/boards/{boardId}/images/{imageId}/position`
+
+### Request body
+
+```json
+{
+  "posX": "float",
+  "posY": "float"
+}
+```
+
+### Response - `200 OK`
+
+### Response - `404 Not Found`
+
+---
+
+## Update the grid placement of an artefact on a board
+
+`PATCH /users/{userId}/boards/{boardId}/images/{imageId}/grid`
+
+### Request body
+
+```json
+{
+  "gridX": "int",
+  "gridY": "int"
+}
+```
+
+### Response - `200 OK`
+
+### Response - `404 Not Found`
+
+---
+
+## Remove an artefact from a board
+
+`DELETE /users/{userId}/boards/{boardId}/images/{imageId}`
+
+### Response - `200 OK`
+
+### Response - `404 Not Found`

@@ -1,4 +1,4 @@
-using Backendv2.src.API.Controllers.boardsController;
+using Backendv2.src.API.Controllers;
 
 namespace Backendv2.src.API.Routes;
 

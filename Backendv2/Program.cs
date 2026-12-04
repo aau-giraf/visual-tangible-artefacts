@@ -1,5 +1,7 @@
 ﻿using Backendv2.DB.Data.Models.DummyCoreModels;
 using Backendv2.DB.Data.Models.VTAModels;
+using Backendv2.src.API.Controllers;
+using Backendv2.src.API.DTOs;
 using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
 using Backendv2.src.API.Routes.Users;
@@ -46,6 +48,11 @@ app.MapGroup("/users")
 
 app.MapGroup("/users/{id}/boards/{boardid}/images")
     .MapArtefactRoutes();
+
+
+app.MapGroup("/ArtefactsBoards")
+    .MapArtefactBoardRoutes();
+
 
 app.Run();
 
