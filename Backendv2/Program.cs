@@ -1,6 +1,7 @@
 ﻿using Backendv2.DB.Data.Models.DummyCoreModels;
 using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.Controllers;
+using Backendv2.src.API.Handler;
 using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
 using DotNetEnv;
@@ -27,14 +28,9 @@ builder.Services.AddDbContext<VtaContext>(options =>
            ); // prints SQL to console
 
 // Adds the HttpClient service to the application, which allows for making HTTP requests to the external Core API.
-// note: The base address for the Core API is set to "http://localhost:8080/", 
-// which should be updated to the actual address of the Core API in a production environment.
-// This can be chnaged in the .env file by changing the value of the CORE_API_URL variable.
-builder.Services.AddHttpClient("CoreAPI", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
-        ?? throw new InvalidOperationException("CORE_API_URL"));
-});
+builder.Services.AddHttpClient<UserHandler>(c =>
+    c.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
+    ?? throw new InvalidOperationException("CORE_API_URL is not set"))); // Throws on first use if CORE_API_URL is not defined in .env
 
 // Adds JWT authentication to the application, using the configuration settings from the .env file.
 builder.Services.AddJwtAuth(builder.Configuration);
