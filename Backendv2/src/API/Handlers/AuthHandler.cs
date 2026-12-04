@@ -1,14 +1,15 @@
+// dotnet 10
 using System.IO.Pipelines;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.VisualBasic;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualBasic;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 
-namespace Backendv2.src.API.Controllers.AuthController;
+namespace Backendv2.src.API.Handlers;
 
-public class AuthController
+public class AuthHandler
 {
     //JWT -> json web tokens
     //UserName userId

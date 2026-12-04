@@ -2,8 +2,10 @@
 using System.Net.Http;
 
 // local 
-using Backendv2.src.API.Handler;
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Handlers;
 using Backendv2.src.API.Dtos.UserDtos;
+
 
 namespace Backendv2.src.API.Routes;
 
@@ -44,13 +46,15 @@ public static class UsersRoutes
         
         // GET: /users/{id}/settings
         // Get user settings
-        // TODO : implement logic to get user settings
-        group.MapGet("/{userId}/settings", (int userId) => "controller");
+        group.MapGet("/{UserId}/settings", (int UserId, VtaContext Db) => (
+            UserSettingsHandler.GetUserSettings(UserId, Db)
+        ));
         
         // PATCH: /users/{id}/settings
         // Update user settings
-        // TODO : implement logic to ubdate user settings
-        group.MapPatch("/{userId}/settings", (int userId) => "controller");
+        group.MapPatch("/{userId}/settings", (int UserId, UserSettingsDto InputUsersetting, VtaContext Db) => (
+            UserSettingsHandler.UpdateUserSettings(UserId, InputUsersetting, Db)
+        ));
 
         //Return group so it can be used in the program.cs file
         return group;

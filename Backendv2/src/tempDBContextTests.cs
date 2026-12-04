@@ -1,12 +1,14 @@
-﻿using System.Reflection;
-using Backendv2.DB.Data;
-using Backendv2.DB.Data.Models.DummyCoreModels;
-using Backendv2.DB.Data.Models.VTAModels;
-using Microsoft.EntityFrameworkCore;
+﻿// dotnet 10
 using System.Reflection;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
-namespace Backendv2.src.API.Routes;
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.DB.Data.Models.VTAModels;
+using Backendv2.src.DB.Data.Models.DummyCoreModels;
+
+namespace Backendv2.src;
 
 // Temporary smoke tests. Delete this file (and the call in Program.cs) when done.
 public static class TempDbTestRoutes

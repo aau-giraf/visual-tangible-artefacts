@@ -1,40 +1,26 @@
-<<<<<<< HEAD
-namespace Tests;
-
-=======
->>>>>>> issue-378-makeController
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
-using Backendv2.src.API.DTOs.userSettingsDto;
-using Backendv2.src.API.Controllers.UserSettingsHandler;
+// dotnet 10
 using Xunit;
-<<<<<<< HEAD
-using Backendv2.DB.Data.Models.VTAModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http.HttpResults;
 
-=======
-using Backendv2.DB.Data;
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Handlers;
+using Backendv2.src.API.Dtos.UserDtos;
+using Backendv2.src.DB.Data.Models.VTAModels;
 
-namespace TestProject.API.Handlers;
->>>>>>> issue-378-makeController
+
+namespace Tests.API.Handlers;
 
 public class UserSettingsHandlerTests
 {
     // Each test gets its own isolated in-memory database
-<<<<<<< HEAD
     private static VtaContext CreateContext(string TestDb)
     {
         var options = new DbContextOptionsBuilder<VtaContext>()
             .UseInMemoryDatabase(TestDb)
             .Options;
         return new VtaContext(options);
-=======
-    private static VtaDevContext CreateContext(string TestDb)
-    {
-        var options = new DbContextOptionsBuilder<VtaDevContext>()
-            .UseInMemoryDatabase(TestDb)
-            .Options;
-        return new VtaDevContext(options);
->>>>>>> issue-378-makeController
     }
 
     // Add the usersettings contex to then db
@@ -51,11 +37,7 @@ public class UserSettingsHandlerTests
     {
         // Create the in-memory database with data
         var TestDb = Guid.NewGuid().ToString();
-<<<<<<< HEAD
         await SeedAsync(TestDb, new UserSetting { UserId = 1, LightDarkmode = true, Language = "da" });
-=======
-        await SeedAsync(TestDb, new UserSetting { UserId = 1, Lightmode = true, Darkmode = false, Language = "da" });
->>>>>>> issue-378-makeController
 
         // Set the db and result up with the function we want to test
         using var Db = CreateContext(TestDb);
@@ -97,7 +79,6 @@ public class UserSettingsHandlerTests
 
     // Runs this test 2 times. One with the data (true , true) and one with (false, false)
     [Theory]
-<<<<<<< HEAD
     [InlineData(true)]
     [InlineData(false)]
     public async Task UpdateUserSettingsNotVaild(bool light)
@@ -105,24 +86,11 @@ public class UserSettingsHandlerTests
         // Create the in-memory database
         var TestDb = Guid.NewGuid().ToString();
         await SeedAsync(TestDb, new UserSetting { UserId = 1, LightDarkmode = true, Language = "en" });
-=======
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    public async Task UpdateUserSettingsNotVaild(bool light, bool dark)
-    {
-        // Create the in-memory database
-        var TestDb = Guid.NewGuid().ToString();
-        await SeedAsync(TestDb, new UserSetting { UserId = 1, Lightmode = true, Darkmode = false, Language = "en" });
->>>>>>> issue-378-makeController
         using var Db = CreateContext(TestDb);
 
         // Setup the database with the new info
         var Result = await UserSettingsHandler.UpdateUserSettings(
-<<<<<<< HEAD
             1, new UserSettingsDto { LightDarkmode = light }, Db);
-=======
-            1, new UserSettingsDto { Lightmode = light, Darkmode = dark }, Db);
->>>>>>> issue-378-makeController
 
         // Checks if we get the 400 respons 
         Assert.IsType<BadRequest<string>>(Result);
@@ -134,20 +102,12 @@ public class UserSettingsHandlerTests
     {
         // Create the in-memort database
         var TestDb = Guid.NewGuid().ToString();
-<<<<<<< HEAD
         await SeedAsync (TestDb, new UserSetting {UserId = 1, LightDarkmode = true, Language = "dk" });
-=======
-        await SeedAsync (TestDb, new UserSetting {UserId = 1, Lightmode = true, Darkmode=false, Language = "dk" });
->>>>>>> issue-378-makeController
         using var Db = CreateContext(TestDb);
 
         // Set the result into a new update
         var Result = await UserSettingsHandler.UpdateUserSettings(
-<<<<<<< HEAD
             1, new UserSettingsDto {LightDarkmode = false, Language = "en"}, Db
-=======
-            1, new UserSettingsDto {Lightmode = false , Language = "en"}, Db
->>>>>>> issue-378-makeController
         );
 
         // Check if we get the right responsed
@@ -157,12 +117,7 @@ public class UserSettingsHandlerTests
         using var verify = CreateContext(TestDb);
         var saved = await verify.UserSettings.FindAsync([1], TestContext.Current.CancellationToken);
         Assert.NotNull(saved);
-<<<<<<< HEAD
         Assert.False(saved.LightDarkmode);
-=======
-        Assert.True(saved.Darkmode);
-        Assert.False(saved.Lightmode);
->>>>>>> issue-378-makeController
         Assert.Equal("en", saved!.Language);
     }
 }   

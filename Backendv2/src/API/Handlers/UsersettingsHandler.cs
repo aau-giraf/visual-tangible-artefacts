@@ -1,13 +1,14 @@
-using Backendv2.DB.Data;
-using Backendv2.DB.Data.Models.VTAModels;
-using Backendv2.src.API.DTOs.userSettingsDto;
+// Local
+using Backendv2.src.DB.Data;
+using Backendv2.src.DB.Data.Models.VTAModels;
+using Backendv2.src.API.Dtos.UserDtos;
 
-namespace  Backendv2.src.API.Controllers.UserSettingsHandler;
 
+namespace Backendv2.src.API.Handlers;
 
 public class UserSettingsHandler
 {
-    public static async Task<IResult> GetUserSettings(int Id, VtaDevContext Db)
+    public static async Task<IResult> GetUserSettings(int Id, VtaContext Db)
     {
         // Retun the user settings if the user is found in the database if not then send 404
         return await Db.UserSettings.FindAsync(Id)
@@ -16,7 +17,7 @@ public class UserSettingsHandler
                 : TypedResults.NotFound();
     }
 
-    public static async Task<IResult> UpdateUserSettings(int Id, UserSettingsDto InputUsersetting, VtaDevContext Db)
+    public static async Task<IResult> UpdateUserSettings(int Id, UserSettingsDto InputUsersetting, VtaContext Db)
     {
         // Find the user in the database and make it a variable
         var User = await Db.UserSettings.FindAsync(Id); 

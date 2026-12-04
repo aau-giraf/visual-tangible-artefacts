@@ -11,13 +11,12 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Security.Cryptography.X509Certificates;
 
 // Local
-using Backendv2.DB.Data;
+using Backendv2.src.DB.Data;
 using Backendv2.src.API.Dtos.UserDtos;
-using Backendv2.src.API.Routes.DTOs.userSettingsDto;
 
 
 
-namespace Backendv2.src.API.Handler
+namespace Backendv2.src.API.Handlers
 {
     public class UserHandler
     {

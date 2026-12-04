@@ -1,12 +1,16 @@
-namespace Tests.API.Handlers;
-
-using Backendv2.DB.Data.Models.VTAModels;
-using Backendv2.src.API.DTOs;
-using Backendv2.src.API.Handlers;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
+// dotnet 10
 using Xunit;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http.HttpResults;
 
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Dtos;
+using Backendv2.src.API.Handlers;
+using Backendv2.src.DB.Data.Models.VTAModels;
+
+
+namespace Tests.API.Handlers;
 
 /// <summary>
 /// This class contains unit tests for the ArtefactBoardHandler class, which handles API requests related to the ArtefactBoard entity. 

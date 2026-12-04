@@ -1,12 +1,16 @@
-﻿using Backendv2.src.API.Controllers;
-using Backendv2.src.API.Dtos;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Configuration;
-using System.Net;
+﻿// dotnet 10
 using Xunit;
+using System.Net;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace TestProject.API
+// Local
+using Backendv2.src.API.Dtos;
+using Backendv2.src.API.Handlers;
+
+
+namespace Tests.API.Handlers
 {
 
     public abstract class TtsTestBase

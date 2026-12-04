@@ -1,16 +1,18 @@
+// dotnet 10
 using System;
-using System.Collections.Generic;
-using System.Data.Common;
 using System.Text;
-using Microsoft.AspNetCore.Http.HttpResults;
+using System.Data.Common;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-
-using Backendv2.src.API.Routes.DTOs.ArtefactsDto;
 using System.Runtime.CompilerServices;
-using Backendv2.DB.Data.Models.VTAModels;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Dtos;
 
 
-namespace Backendv2.src.API.Controllers.ArtefactHandler
+namespace Backendv2.src.API.Handlers
 {
     public class ArtefactHandler
     {

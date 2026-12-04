@@ -1,13 +1,17 @@
+// dotnet 10
 using Xunit;
 using Microsoft.EntityFrameworkCore;
-using Backendv2.src.API.Controllers;
-using Backendv2.src.API.DTOs.BoardsDto;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Backendv2.DB.Data.Models.VTAModels;
 
-//Backendv2/src/Tests/TestProject.csproj
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Dtos;
+using Backendv2.src.API.Handlers;
+using Backendv2.src.DB.Data.Models.VTAModels;
+
+
 namespace Tests.API.Handlers;
-public class BoardscontrollerTests
+public class BoardsHandlerTests
 {
 
     private static VtaContext CreateContext(string TestDatabase)
@@ -21,7 +25,7 @@ public class BoardscontrollerTests
 
 [Fact]
 // Tests if a board exist and belongs to a selected user, if that true then return ok.
-public async Task getBoard_returnABoard()
+public async Task GetBoard_returnABoard()
 
 {    
     using var db = CreateContext("TestDatabase0");
@@ -34,7 +38,7 @@ public async Task getBoard_returnABoard()
     
     await db.SaveChangesAsync();
 
-    var result = await boardsController.getBoard(10, 1, db);
+    var result = await BoardsHandler.GetBoard(10, 1, db);
     var board = Assert.IsType<Ok<BoardsDto>>(result);
     Assert.Equal("my board", board.Value!.Name);
 
@@ -42,17 +46,17 @@ public async Task getBoard_returnABoard()
 
  [Fact]
 //Test if a board does not exist the return Not Found.
-public async Task getBoard_returnNotFound()
+public async Task GetBoard_returnNotFound()
     {
            using var db = CreateContext("TestDatabase1");
-           var result = await boardsController.getBoard(10,1,db );
+           var result = await BoardsHandler.GetBoard(10, 1, db);
            Assert.IsType<NotFound>(result);
     
     }
 
 [Fact]
 //Tests if a board exist, but belongs to a different user then it returns Not Found.
-public async Task getBoard_BelongsToAnotherUser_returnNotfound()
+public async Task GetBoard_BelongsToAnotherUser_returnNotfound()
 
     {
              using var db = CreateContext("TestDatabase2");
@@ -65,13 +69,13 @@ public async Task getBoard_BelongsToAnotherUser_returnNotfound()
             });
             
             await db.SaveChangesAsync();
-            var result = await boardsController.getBoard(10,1,db);
+            var result = await BoardsHandler.GetBoard(10, 1, db);
             Assert.IsType<NotFound>(result);
     }
 
 [Fact]
 //Tests if it gets all boards belonging to a selected user.
-public async Task getAllboards_returnOk()
+public async Task GetAllboards_returnOk()
 
     {
            using var db =  CreateContext("TestDatabase3");
@@ -86,7 +90,7 @@ public async Task getAllboards_returnOk()
                );
 
           await db.SaveChangesAsync();
-          var results = await boardsController.getAllBoards(12,db);
+          var results = await BoardsHandler.GetAllBoards(12, db);
           var boards = Assert.IsType<Ok<List<BoardsDto>>>(results);
           Assert.Equal(2, boards.Value!.Count);
               
@@ -94,10 +98,10 @@ public async Task getAllboards_returnOk()
 
 [Fact]
 //Tests if a selected user does not have any boards, and then returns empty list.
-public async Task getAllBoards_returnemptylist()
+public async Task GetAllBoards_returnemptylist()
     {
         using var db = CreateContext("TestDatabase4");
-        var results =  await boardsController.getAllBoards(12,db);
+        var results =  await BoardsHandler.GetAllBoards(12,db);
         var boards = Assert.IsType<Ok<List<BoardsDto>>>(results);
         Assert.Empty(boards.Value!);
 
@@ -105,7 +109,7 @@ public async Task getAllBoards_returnemptylist()
 
 [Fact]
 // Tests if the board is created and saved in the DB. 
-public async Task newBoard_returnNoContet()
+public async Task NewBoard_returnNoContent()
 
     {
            using var db =  CreateContext("TestDatabase5");
@@ -114,7 +118,7 @@ public async Task newBoard_returnNoContet()
                Name = "my new board"
            };
 
-           var result = await boardsController.newBoard(12,boardDto, db);
+           var result = await BoardsHandler.NewBoard(12, boardDto, db);
            Assert.IsType<NoContent>(result);
 
            var board = await db.Boards.FirstOrDefaultAsync(board => board.UserId == 12);

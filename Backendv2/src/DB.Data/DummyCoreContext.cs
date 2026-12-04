@@ -1,6 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿// dotnet 10
+using Microsoft.EntityFrameworkCore;
 
-namespace Backendv2.DB.Data.Models.DummyCoreModels;
+// Local
+using Backendv2.src.DB.Data.Models.DummyCoreModels;
+
+
+namespace Backendv2.src.DB.Data;
 
 public partial class DummyCoreContext : DbContext
 {
@@ -36,7 +41,7 @@ public partial class DummyCoreContext : DbContext
         modelBuilder.HasSequence<int>("organization_id_seq");
         modelBuilder.HasSequence<int>("user_id_seq");
 
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DummyCoreContext).Assembly, t => t.Namespace == "Backendv2.DB.Data.Configurations.DummyCoreConfigurations");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DummyCoreContext).Assembly, t => t.Namespace == "Backendv2.src.DB.Data.Configurations.DummyCoreConfigurations");
 
         OnModelCreatingPartial(modelBuilder);
     }

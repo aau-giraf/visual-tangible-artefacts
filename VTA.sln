@@ -29,7 +29,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{CCC3F587-D44
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{6A68B9EE-52EE-DAB9-ADC2-540F1B059451}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestProject", "Backendv2\src\Tests\TestProject.csproj", "{99443B25-8868-492F-A2A7-01FF8275394D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Backendv2\src\Tests\Tests.csproj", "{99443B25-8868-492F-A2A7-01FF8275394D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

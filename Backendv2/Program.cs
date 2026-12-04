@@ -1,13 +1,14 @@
-﻿using Backendv2.DB.Data.Models.DummyCoreModels;
-using Backendv2.DB.Data.Models.VTAModels;
-using Backendv2.src.API.Controllers;
-using Backendv2.src.API.DTOs;
-using Backendv2.src.API.Handler;
-using Backendv2.src.API.Routes;
-using Backendv2.src.API.Routes.artefacts;
+﻿// dotnet 10
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+
+// local
+using Backendv2.src;
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Routes;
+using Backendv2.src.API.Handlers;
 using Backendv2.src.API.Extensions;
+
 
 //Used to get the information from the .env file 
 Env.TraversePath().Load();
@@ -35,7 +36,6 @@ builder.Services.AddHttpClient<UserHandler>(c =>
 
 // Adds JWT authentication to the application, using the configuration settings from the .env file.
 builder.Services.AddJwtAuth(builder.Configuration);
-
 
 //Adds the DummyCore databse context to the application
 builder.Services.AddDbContext<DummyCoreContext>(options =>
@@ -81,9 +81,14 @@ if (app.Environment.IsDevelopment())
  *  .MapBoardsRoutes();
 */
 
+app.MapGroup("/ai")
+    .MapTtsRoutes();
 
 app.MapGroup("/users")
     .MapUsersRoutes();
+
+app.MapGroup("/ArtefactsBoards")
+    .MapArtefactBoardRoutes();
 
 app.MapGroup("/users/{id}/boards")
     .MapBoardsRoutes();
@@ -91,12 +96,6 @@ app.MapGroup("/users/{id}/boards")
 app.MapGroup("/users/{id}/boards/{boardid}/images")
     .MapArtefactRoutes();
 
-
-app.MapGroup("/ArtefactsBoards")
-    .MapArtefactBoardRoutes();
-
-app.MapGroup("/ai")
-    .MapTtsRoutes();
 
 app.Run();
 

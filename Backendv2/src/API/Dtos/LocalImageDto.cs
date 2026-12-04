@@ -1,6 +1,6 @@
-using Backendv2.DB.Data.Models.VTAModels;
+using Backendv2.src.DB.Data.Models.VTAModels;
 
-namespace Backendv2.src.API.DTOs;
+namespace Backendv2.src.API.Dtos;
 
 public class LocalImageDto
 {

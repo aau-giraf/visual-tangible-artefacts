@@ -1,12 +1,17 @@
-namespace Backendv2.src.API.Routes.artefacts;
-
+// dotnet 10
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Backendv2.DB.Data.Models.VTAModels;
-using Backendv2.src.API.Controllers.ArtefactHandler;
 
-public static class artefactRoutes
+// local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Handlers;
+
+
+namespace Backendv2.src.API.Routes;
+
+
+public static class ArtefactRoutes
 {
     public static RouteGroupBuilder MapArtefactRoutes(this RouteGroupBuilder group)
     {

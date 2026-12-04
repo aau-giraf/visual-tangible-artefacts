@@ -1,12 +1,16 @@
+// dotnet 10
 using Xunit;
 using Microsoft.EntityFrameworkCore;
-using Backendv2.DB.Data.Models.VTAModels;
-using Backendv2.src.API.Controllers.ArtefactHandler;
-using Backendv2.src.API.Routes.DTOs.ArtefactsDto; 
 using Microsoft.AspNetCore.Http.HttpResults;
 
-//Backendv2/src/Tests/TestProject.csproj
-namespace Tests;
+//local
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Dtos;
+using Backendv2.src.API.Handlers;
+using Backendv2.src.DB.Data.Models.VTAModels;
+
+//Backendv2/src/Tests/Test.csproj
+namespace Tests.API.Handlers;
 
 public class ArtefactHandlerTests
 {
@@ -133,20 +137,6 @@ public class ArtefactHandlerTests
 
         var results = await ArtefactHandler.GetAllArtefacts(9, db);
         var artefacts = Assert.IsType<Ok<List<ArtefactsDto>>>(results);
-        Assert.Equal(3, artefacts.Value!.Count);
-              
+        Assert.Equal(3, artefacts.Value!.Count);         
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

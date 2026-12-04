@@ -1,9 +1,10 @@
 //Made by using scaffolding. The files in configurations started in here  
 //Command: dotnet ef dbcontext scaffold "Name=VTAConnectionString” Npgsql.EntityFrameworkCore.PostgreSQL -o Models -f
-using Backendv2.DB.Data;
 using Microsoft.EntityFrameworkCore;
+using Backendv2.src.DB.Data.Models.VTAModels;
 
-namespace Backendv2.DB.Data.Models.VTAModels;
+
+namespace Backendv2.src.DB.Data;
 
 /// <summary>
 /// The VtaContext class represents the database context for the VTA (Visual Tangible Artefacts) application. 
@@ -42,7 +43,7 @@ public partial class VtaContext : DbContext
         modelBuilder.HasSequence<int>("board_id_seq");
         modelBuilder.HasSequence<int>("artefact_id_seq");
 
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(VtaContext).Assembly, t => t.Namespace == "Backendv2.DB.Data.Configurations.VTAConfigurations");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(VtaContext).Assembly, t => t.Namespace == "Backendv2.src.DB.Data.Configurations.VTAConfigurations");
 
         OnModelCreatingPartial(modelBuilder);
     }

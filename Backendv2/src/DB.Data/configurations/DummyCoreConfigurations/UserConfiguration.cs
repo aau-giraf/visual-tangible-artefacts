@@ -1,10 +1,10 @@
 //Made by using scaffolding. Started in DummyCoreContext. Have been mordified so it can be in separate files 
 //Command: dotnet ef dbcontext scaffold "Name=DummyCoreConnectionString” Npgsql.EntityFrameworkCore.PostgreSQL -o Models -f
-using Backendv2.DB.Data.Models.DummyCoreModels;
+using Backendv2.src.DB.Data.Models.DummyCoreModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Backendv2.DB.Data.Configurations.DummyCoreConfigurations;
+namespace Backendv2.src.DB.Data.Configurations.DummyCoreConfigurations;
 
     public class UserConfiguration : IEntityTypeConfiguration<User>
 {
