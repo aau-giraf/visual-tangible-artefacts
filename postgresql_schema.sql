@@ -67,6 +67,7 @@ CREATE TABLE "artefact" (
   "id"       INT NOT NULL DEFAULT nextval('artefact_id_seq'), 
   "imageId"  INT NOT NULL,
   "useCount" INT NOT NULL DEFAULT 0,
+  PRIMARY KEY ("id"),
   FOREIGN KEY ("imageId") REFERENCES "local_image" ("id") ON DELETE CASCADE
 );
 
@@ -74,10 +75,11 @@ CREATE TABLE "artefact" (
 CREATE TABLE "artefact-board" (
   "boardId"     INT   NOT NULL,
   "artefactId"  INT   NOT NULL,
-  "posX"        FLOAT NOT NULL,
-  "posY"        FLOAT NOT NULL,
-  "gridX"       INT   NOT NULL,
-  "gridY"       INT   NOT NULL,
+  "posX"        FLOAT DEFAULT 1,
+  "posY"        FLOAT DEFAULT 1,
+  "gridX"       INT   DEFAULT 1,
+  "gridY"       INT   DEFAULT 1,
+  PRIMARY KEY ("boardId", "artefactId"),
   FOREIGN KEY ("boardId") REFERENCES "board"("id") ON DELETE CASCADE,
   FOREIGN KEY ("artefactId") REFERENCES "artefact"("id") ON DELETE CASCADE
 );

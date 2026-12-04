@@ -1,27 +1,29 @@
 namespace Backendv2.src.API.Routes.artefacts;
 
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Backendv2.DB.Data.Models.VTAModels;
+using Backendv2.src.API.Controllers.ArtefactHandler;
+
 public static class artefactRoutes
 {
     public static RouteGroupBuilder MapArtefactRoutes(this RouteGroupBuilder group)
     {
 
-    //gets an artefact for a board 
+    // GET /users/{id}/boards/{id}/images/{id}
+    // gets an artefact for a board 
+      group.MapGet("/{imageId}", async(int artefactId, int boardId, VtaContext db) => {
+        await ArtefactHandler.GetArtefact(artefactId, boardId, db);
+        });
 
-     group.MapGet("/{imageId}", () => "Get artefact" );
-      
-      //GetArtefact, add this after the method is made
+    // GET /users/{id}/boards/{id}/images
+    // gets all artefact for a board
+      group.MapGet("/", async(int imageId, int boardId, VtaContext db) =>
+      {
+        await ArtefactHandler.GetAllArtefacts(boardId, db);
+      });
 
-     //gets all artefact for a board
-
-     group.MapGet("/", () => "Get all artefacts");
-
-     //GetAllArtefacts, add this after the method is made
-
-    // Implement GetArtefact here
-
-    // Implement GetAllArtefacts here
-   
       return group;
     }
 }

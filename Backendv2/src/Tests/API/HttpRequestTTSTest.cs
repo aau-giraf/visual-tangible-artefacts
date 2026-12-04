@@ -5,9 +5,11 @@ namespace Tests;
 public class HttpRequestTTSTest{
     /*
 // Test sending a text request to AI API using the Http Post.   
+/*
 [Fact]
 public async Task SendTextToAI()
 {
+        
     using var client = new HttpClient();
     var request = new
     {
@@ -17,11 +19,9 @@ public async Task SendTextToAI()
         lang = "da"
     };
 
-    var response = await client.PostAsJsonAsync(
-        "http://localhost:8100/api/tts",
-        request
-    );
+    var response = await client.PostAsJsonAsync("http://localhost:8080/api/tts", request);
 
     Assert.True(response.IsSuccessStatusCode);
+        
 }*/
 }
