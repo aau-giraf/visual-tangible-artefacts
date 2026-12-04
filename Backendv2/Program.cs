@@ -6,6 +6,7 @@ using Backendv2.src.API.Routes;
 using Backendv2.src.API.Routes.artefacts;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+using Backendv2.src.API.Extensions;
 
 //Used to get the information from the .env file 
 Env.TraversePath().Load();
@@ -31,6 +32,10 @@ builder.Services.AddHttpClient<UserHandler>(c =>
     c.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
     ?? throw new InvalidOperationException("CORE_API_URL is not set"))); // Throws on first use if CORE_API_URL is not defined in .env
 
+// Adds JWT authentication to the application, using the configuration settings from the .env file.
+builder.Services.AddJwtAuth(builder.Configuration);
+
+
 //Adds the DummyCore databse context to the application
 builder.Services.AddDbContext<DummyCoreContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DummyCoreConnectionString"))
@@ -46,9 +51,17 @@ builder.Services.AddHttpClient<TtsHandler>(c =>
 
 var app = builder.Build();
 
-
-app.UseHttpsRedirection();
 app.UseForwardedHeaders();
+app.UseHttpsRedirection();
+
+
+// ---------------------------------------------------------------------------
+// Authentication and Authorization
+// The following lines are commented out for now, but should be uncommented when JWT authentication is implemented.
+// ---------------------------------------------------------------------------
+// app.UseAuthentication();
+// app.UseAuthorization();
+// ---------------------------------------------------------------------------
 
 // Temporary DB smoke tests (only in Development)
 if (app.Environment.IsDevelopment())
@@ -58,6 +71,14 @@ if (app.Environment.IsDevelopment())
     app.MapGroup("/dbtest")
         .MapDbTestRoutes();
 }
+
+// Add .RequireAuthorization() when JWT authentication is implemented
+// fx:
+/* 
+ * app.MapGroup("/users/{id}/boards")
+ *  .RequireAuthorization()
+ *  .MapBoardsRoutes();
+*/
 
 
 app.MapGroup("/users")
