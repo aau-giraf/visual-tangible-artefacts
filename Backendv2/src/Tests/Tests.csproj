@@ -11,7 +11,11 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
+<<<<<<< HEAD:Backendv2/src/Tests/Tests.csproj
         <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14"/>
+=======
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
+>>>>>>> issue-378-makeController:Backendv2/src/Tests/TestProject.csproj
         <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.2" />
     </ItemGroup>
 

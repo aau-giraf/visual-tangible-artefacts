@@ -1,4 +1,5 @@
 using Backendv2.DB.Data;
+using Backendv2.DB.Data.Models.VTAModels;
 using Backendv2.src.API.DTOs.userSettingsDto;
 
 namespace  Backendv2.src.API.Controllers.UserSettingsHandler;
@@ -23,24 +24,19 @@ public class UserSettingsHandler
         // If the user is not in the database then return 404
         if (User is null) {return TypedResults.NotFound();}
 
-        // Both true/false in the same request is contradictory, so reject it
-        if (InputUsersetting.Lightmode is true && InputUsersetting.Darkmode is true || InputUsersetting.Lightmode is false && InputUsersetting.Darkmode is false)
+
+        if (InputUsersetting.Language is null)
         {
-            return TypedResults.BadRequest("Lightmode and Darkmode cannot both be true or both be false.");
+            return TypedResults.BadRequest("Language is required");
         }
 
-        // Take the input and update only the fields that was given 
-        if (InputUsersetting.Contrast is not null) { User.Contrast = InputUsersetting.Contrast.Value; }
-        if (InputUsersetting.Lightmode is not null) { User.Lightmode = InputUsersetting.Lightmode.Value; }
-        if (InputUsersetting.Darkmode is not null) { User.Darkmode = InputUsersetting.Darkmode.Value; }
-        if (InputUsersetting.Language is not null) { User.Language = InputUsersetting.Language; }
-        if (InputUsersetting.SentenceBar is not null) { User.SentenceBar = InputUsersetting.SentenceBar.Value; }
 
-        // Turning one mode on turns the other off, and turning one off turns the other on
-        if (InputUsersetting.Lightmode is true) { User.Darkmode = false; }
-        else if (InputUsersetting.Darkmode is true) { User.Lightmode = false; }
-        else if (InputUsersetting.Lightmode is false) { User.Darkmode = true; }
-        else if (InputUsersetting.Darkmode is false) { User.Lightmode = true; }
+        // Take the input and update only the fields that was given 
+        if (InputUsersetting.Contrast != User.Contrast) { User.Contrast = InputUsersetting.Contrast; }
+        if (InputUsersetting.LightDarkmode != User.LightDarkmode) { User.LightDarkmode = InputUsersetting.LightDarkmode; }
+        if (InputUsersetting.Language != User.Language) { User.Language = InputUsersetting.Language; }
+        if (InputUsersetting.SentenceBar != User.SentenceBar) { User.SentenceBar = InputUsersetting.SentenceBar; }
+
 
         // Save the input into the database
         await Db.SaveChangesAsync();
