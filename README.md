@@ -30,46 +30,13 @@ noticed the config had stopped loading.
 
 Never commit `app_settings.json` - put shared secrets in the ignored file only.
 
-### TURN server (video calls)
-
-Video calls need a TURN server. TURN relays the video when two devices cannot reach
-each other directly, which is the normal case on school and home networks. Without a
-reachable TURN server, calls only connect when both devices happen to be on a friendly
-network, and fail silently otherwise.
-
-The `IceServers` section of `app_settings.json` configures it. Starting a call without
-it throws, rather than failing to connect for reasons nobody can see. The rest of the
-app runs fine without it.
-
-The values in `app_settings.example.json` match the `coturn` service in
-`docker-compose.yml` and the credentials in `turnserver.local.conf`:
-
-```bash
-docker compose up coturn
-```
-
-That works for desktop and web. **On a physical iPad or phone it does not** - `localhost`
-there means the device itself. Replace `localhost` with the machine's LAN IP in
-`app_settings.json`, and set the same address as `external-ip` and `relay-ip` in
-`turnserver.local.conf`.
-
-Check the server before debugging in the app, using
-[Trickle ICE](https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/):
-enter the TURN address and credentials, click Gather, and confirm a candidate of
-type `relay` appears. No `relay` row means TURN is not working.
-
-There is currently no deployed TURN server. `turnserver.server.conf` targets a
-Raspberry Pi at a domain (`syncr.dev`) that no longer resolves, and nothing references it.
 
 ## Questions and appsettings handover
 For any questions or request for backend appsettings handover, contact rkrage22@student.aau.dk
+
 ## Important note:
   Updating to latest dotnet version will *likely* [break the package responsible](https://github.com/dotnet/aspnetcore/issues/54599) for creating our swagger documentation!
   
-
-## Important note:
-  Updating to latest dotnet version will *likely* [break the package responsible](https://github.com/dotnet/aspnetcore/issues/54599) for creating our swagger documentation!  
-
 ## Quick Overview
 
 - **Monorepo Structure:**  
@@ -97,23 +64,11 @@ For any questions or request for backend appsettings handover, contact rkrage22@
   - Admins can override in emergencies if needed.
 
 - **Secrets and Configurations:**  
-  - All sensitive data is stored in GitHub Secrets (`Settings -> Secrets and variables -> Actions`).
-  - Example secrets: `GIT_TOKEN`, `JWT_SECRET`, `TEST_CONNECTION_STRING`.
-  - CI/CD, Docker-based tests, and API deployments rely on these secrets.
+  - All example secrets and configurations are in the `.env.example`
   
 - **Testing Environment:**  
   - Tests run automatically via `dotnet test` in CI.
-  - `CustomApplicationFactory.cs` uses Testcontainers to spawn a temporary MySQL database.
-  - Configuration fallback for tests (in order):
-    1. `/var/www/VTA.API/appsettings.json` (VPS environment)
-    2. Local `appsettings.json` (developer machine)
-    3. Environment variables (in GitHub Actions)
   - EF migrations are auto-generated at test runtime, so no manual SQL scripts are needed.
-
-- **VPS & Deployment Details:**  
-  - The API is deployed to `/var/www/VTA.API/` on the VPS.
-  - Deployment uses `rsync` to update files and `systemctl restart vtaapi.service` to restart the API.
-  - VPS-side configuration changes (like `sudo visudo` edits) may be required for runner permissions.
 
 ## Contributing to Visual Tangible Artefacts
 
@@ -198,10 +153,10 @@ We follow a **DB-first approach**, meaning the database schema is the source of 
   public void FetchData() { ... }
   public string Name { get; set; }
   ```
-- **Variables, Parameters:** `camelCase`
+- **Variables, Parameters:** `PamelCase`
   ```csharp
-  int itemCount = 3;
-  void SetItemCount(int itemCount) { ... }
+  int ItemCount = 3;
+  void SetItemCount(int ItemCount) { ... }
   ```
 - **Constants:** `PascalCase` with `const`
   ```csharp
