@@ -20,11 +20,6 @@
     </ItemGroup>
 
     <ItemGroup>
-<<<<<<< HEAD:Backendv2/src/Tests/Tests.csproj
        <ProjectReference Include="../../Backendv2.csproj" />
     </ItemGroup>   
-=======
-      <ProjectReference Include="..\..\Backendv2.csproj" />
-    </ItemGroup>
->>>>>>> issue-378-makeController:Backendv2/src/Tests/TestProject.csproj
 </Project>
