@@ -46,13 +46,13 @@ public static class usersRoutes
         
         // GET: /users/{id}/settings
         // Get user settings
-        group.MapGet("/{UserId}/settings", (int UserId, VtaContext Db) => (
+        group.MapGet("/{UserId}/settings", (int UserId, VtaDevContext Db) => (
             UserSettingsHandler.GetUserSettings(UserId, Db)
         ));
         
         // PATCH: /users/{id}/settings
         // Update user settings
-        group.MapPatch("/{userId}/settings", (int UserId, UserSettingsDto InputUsersetting, VtaContext Db) => (
+        group.MapPatch("/{userId}/settings", (int UserId, UserSettingsDto InputUsersetting, VtaDevContext Db) => (
             UserSettingsHandler.UpdateUserSettings(UserId, InputUsersetting, Db)
         ));
 

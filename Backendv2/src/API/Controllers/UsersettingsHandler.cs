@@ -7,7 +7,7 @@ namespace  Backendv2.src.API.Controllers.UserSettingsHandler;
 
 public class UserSettingsHandler
 {
-    public static async Task<IResult> GetUserSettings(int Id, VtaContext Db)
+    public static async Task<IResult> GetUserSettings(int Id, VtaDevContext Db)
     {
         // Retun the user settings if the user is found in the database if not then send 404
         return await Db.UserSettings.FindAsync(Id)
@@ -16,7 +16,7 @@ public class UserSettingsHandler
                 : TypedResults.NotFound();
     }
 
-    public static async Task<IResult> UpdateUserSettings(int Id, UserSettingsDto InputUsersetting, VtaContext Db)
+    public static async Task<IResult> UpdateUserSettings(int Id, UserSettingsDto InputUsersetting, VtaDevContext Db)
     {
         // Find the user in the database and make it a variable
         var User = await Db.UserSettings.FindAsync(Id); 
