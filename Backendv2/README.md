@@ -1,6 +1,17 @@
 # VTA Backend
 
-Backend API for **VTA (Visual Tangible Artefacts)**, part of the GIRAF ecosystem. VTA is a communication tool built around boards of visual artefacts: each artefact is a card with an image, a label and an optional sound. This project is the REST API that stores and serves users, boards, artefacts and settings, and generates text-to-speech audio through the AI API.
+Backend API for **VTA (Visual Tangible Artefacts)**, part of the GIRAF ecosystem. VTA is a communication tool built around boards of visual artefacts: each artefact is a card with an image, a label and an optional sound. This project is the REST API that stores and serves users, boards, artefacts and settings.
+
+## Table of Contents
+
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Architecture](#architecture)
+  - [External services](#external-services)
+- [Database](#database)
+- [Getting Started](#getting-started)
+- [Testing](#testing)
+- [Contributing](#contributing)
 
 ## Tech Stack
 
@@ -64,7 +75,7 @@ HTTP request → Route group (src/API/Routes) → Handler (src/API/Controllers) 
 
 | Service | How it is used |
 |---------|----------------|
-| **Core API** | Called through a named `HttpClient` (`CoreAPI`). The base address is currently `http://localhost:8080/` and must be updated for production. |
+| **Core API** | The `UserHandler` calls it for Core API. Its base URL comes from `Core_API_URL` |
 | **AI API** | The `TtsHandler` calls it for text-to-speech. Its base URL comes from `AI_API_URL`. |
 
 ## Database
@@ -82,18 +93,8 @@ Both databases are created from SQL schema files, and the EF Core contexts map o
 
 Things to be aware of:
 
-- Create the **Dummy Core database first**. The VTA schema reads from it when it inserts its initial data.
 - The VTA schema defines the foreign server (host, port, database name) and the user mapping (username and password) near the top of the file. Adjust these to match your environment.
-- The scripts error if the objects already exist, so run them on a fresh database.
 
-Example (adjust database names, host and user):
-
-```bash
-psql -U <user> -d <dummy_core_db> -f postgresql_dummy_core_schema.sql
-psql -U <user> -d <vta_db> -f postgresql_schema.sql
-```
-
-## Getting Started
 
 ## Testing
 
@@ -103,11 +104,12 @@ Tests are written with **xUnit** and live in `src/Tests`.
 dotnet test src/Tests/TestProject.csproj
 ```
 
-Current tests cover the TTS endpoint (`TestTts`, `HttpRequestTTSTest`) and the database context. `Placeholder.cs` files mark areas where tests are still to be added.
+## Future Work
 
-## Contributing
+In this table there are issue that we (the last group) dint have the time to make or things that the project needs in the future
 
-1. Create a feature branch from `dev-main-v2`
-2. Make your changes and add or update tests
-3. Run `dotnet test` and make sure everything passes
-4. Open a pull request
+| Area | Future work |
+|------|-------------|
+| Authentication | The API does not yet use tokens and does not check whether a user is logged in. Add token-based authentication and require it on protected endpoints. |
+| Testing | Tests for all user methods are missing. Add tests for the user handlers and routes. |
+| Core integration | Requests to the Core API for image generation are missing. Add a handler and route for them. |
