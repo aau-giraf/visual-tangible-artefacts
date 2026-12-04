@@ -1,38 +1,5 @@
 # Setup guide for Backend
 
-## Project Structure
-
-```
-visual-tangible-artefacts
-├── .env                                  ← local secrets and connection strings (not committed)
-├── .env.example                          ← template: copy to .env and fill in
-├── .gitignore
-├── docker-compose.yml                    ← starts the services (database)
-├── postgresql_dummy_core_schema.sql      ← DB schema for the dummy core database
-├── postgresql_schema.sql                 ← DB schema for the VTA database
-├── README.Docker.md                      ← Docker-specific instructions
-├── README.md
-├── SetupGuide.md                         ← full setup walkthrough
-├── VTA.sln                               ← solution file, open in Visual Studio / Rider
-├── .github
-│   └── workflows
-│       └── dotnet-ci-cd.yml              ← CI/CD pipeline
-├── Backend                               ← legacy backend
-├── Backendv2                             ← this project
-│   ├── appsettings.json                  ← app configuration
-│   ├── Backendv2.csproj                  ← project file and NuGet dependencies
-│   ├── Program.cs                        ← entry point, service and config setup
-│   ├── src
-│   │   ├── API                           ← Handlers, DTOs, routes
-│   │   ├── DB.Data                       ← EF Core contexts, models, configurations
-│   │   └── Tests
-│   │       └── TestProject.csproj        ← test project
-│   └── TestResults                       ← test output
-├── Frontend                              ← Frontend written in Flutter and Dart
-└── Resources
-```
-
-
 ## Step 1: Requirements for the project to work
 
 ### .NET 10
@@ -71,7 +38,7 @@ This can also be done by using the console with the following command:
 git clone https://github.com/aau-giraf/visual-tangible-artefacts.git
 ```
 
-The currently supported backend is the `Backendv2` repository. The Backend folder is deprecated, Backendv2 is the updated backend. 
+The currently supported backend is the `Backendv2` folder. The Backend folder is deprecated, Backendv2 is the current backend. 
 > **Tip:** When using the `dotnet` commands, make sure you are in the `Backendv2` directory. This can be done by running the command `cd Backendv2` in the console.
 
 
@@ -184,3 +151,35 @@ curl -X PUT    "http://localhost:8080/<insert a path here>"
 curl -X DELETE "http://localhost:8080/<insert a path here>"
 ```
 
+
+## Project Structure
+
+```
+visual-tangible-artefacts
+├── .env                                  ← local secrets and connection strings (not committed)
+├── .env.example                          ← template: copy to .env and fill in
+├── .gitignore
+├── docker-compose.yml                    ← starts the services (database)
+├── postgresql_dummy_core_schema.sql      ← DB schema for the dummy core database
+├── postgresql_schema.sql                 ← DB schema for the VTA database
+├── README.Docker.md                      ← Docker-specific instructions
+├── README.md
+├── SetupGuide.md                         ← full setup walkthrough
+├── VTA.sln                               ← solution file, open in Visual Studio / Rider
+├── .github
+│   └── workflows
+│       └── dotnet-ci-cd.yml              ← CI/CD pipeline
+├── Backend                               ← legacy backend
+├── Backendv2                             ← this project
+│   ├── appsettings.json                  ← app configuration
+│   ├── Backendv2.csproj                  ← project file and NuGet dependencies
+│   ├── Program.cs                        ← entry point, service and config setup
+│   ├── src
+│   │   ├── API                           ← Handlers, DTOs, routes
+│   │   ├── DB.Data                       ← EF Core contexts, models, configurations
+│   │   └── Tests
+│   │       └── TestProject.csproj        ← test project
+│   └── TestResults                       ← test output
+├── Frontend                              ← Frontend written in Flutter and Dart
+└── Resources
+```
