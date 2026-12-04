@@ -31,30 +31,36 @@ None.
   "role": "teacher"
 }
 ```
+
 ---
 
-## Get all users
+## Login for a user
 
-`GET /users`
-
-### Response - `200 OK`
+### Request body
 
 ```json
 {
-  "id": 0,
   "username": "string",
-  "email": "user@example.com",
-  "first_name": "string",
-  "last_name": "string",
-  "role": "teacher"
+  "password": "string"
 }
+```
+
+### Response - `200 ok`
+
+```json
+{
+  "firstname": "string",
+  "lastname": "string",
+  "username": "string"
+}
+
 ```
 
 ---
 
 ## Register a user
 
-`POST /auth/register`
+`POST /users/auth/register`
 
 ### Request body
 
@@ -350,4 +356,63 @@ The artefact is already on the board.
 
 ### Response - `200 OK`
 
+---
+
+# Text-to-speech
+# ttsId is GUID
+
+## Request speech for a text
+
+`POST /ai/tts`
+```json
+{
+  "text": "string",
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34",
+  "originApp": "vta",
+  "lang": "da"
+}
+```
+
+### Response — `202 Accepted`
+
+```json
+{
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34"
+}
+```
+
+---
+
+## Get the generated audio
+
+`GET /ai/tts/{ttsId}`
+
+### Response — `200 OK`
+
+Body is `audio/wav` (binary, not JSON).
+
+### Response — `404 Not Found`
+
+The audio has not been generated yet, or the id is unknown. The frontend should retry.
+
+---
+
+## Receive generated audio (internal, AI API only)
+
+`POST /ai/tts/receive`
+
+
 ### Response - `404 Not Found`
+```json
+{
+  "text": "string",
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34",
+  "audio": "base64-encoded WAV"
+}
+```
+
+### Response — `202 Accepted`
+
+### Response — `400 Bad Request`
+
+Audio is missing or is not valid base64.

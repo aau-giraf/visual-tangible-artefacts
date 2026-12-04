@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
+	<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -19,7 +20,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
 
-    <Compile Remove="src/Tests/**/*.cs"/>
+    <Compile Remove="src/Tests/**/*.cs" />
   </ItemGroup>
 
   <PropertyGroup>
