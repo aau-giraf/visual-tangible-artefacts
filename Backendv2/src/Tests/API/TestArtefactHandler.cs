@@ -23,7 +23,7 @@ public class ArtefactHandlerTests
 
     [Fact]
     //Test if an artefact for a board exists.
-    public async Task getArtefact_returnAnArtefact()
+    public async Task getArtefact_returnOK()
     {
         using var db = CreateContext("TestDatabase0");
     
@@ -66,7 +66,7 @@ public class ArtefactHandlerTests
 
     [Fact]
     //Test if an artefact exists, but no relation to a board.
-    public async Task getArtefact_returnNotFoundMissingBoard()
+    public async Task getArtefact_returnNotFoundNORelation()
     {
         using var db = CreateContext("TestDatabase2");
 
@@ -97,31 +97,43 @@ public class ArtefactHandlerTests
     public async Task getAllartefacts_returnOk()
 
     {
-           using var db =  CreateContext("TestDatabase4");
+        using var db =  CreateContext("TestDatabase3");
+
                db.Artefacts.AddRange(
 
                 new Artefact {Id = 0, ImageId = 1, UseCount = 2},
 
                 new Artefact {Id = 1, ImageId = 2, UseCount = 3},
 
-                new Artefact {Id = 2, ImageId = 3, UseCount = 4}
+                new Artefact {Id = 2, ImageId = 3, UseCount = 4},
+
+                new Artefact {Id = 3, ImageId = 4, UseCount = 5}
+               );
+
+               db.Boards.AddRange(
+
+                new Board {Id = 9, UserId = 8, Name = "Board1"},
+
+                new Board {Id = 7, UserId = 6, Name = "Board2"}
                );
 
                db.ArtefactBoards.AddRange(
 
-                new ArtefactBoard {BoardId = 2, ArtefactId = 1},
+                new ArtefactBoard {BoardId = 9, ArtefactId = 0},
 
-                new ArtefactBoard {BoardId = 3, ArtefactId = 2},
+                new ArtefactBoard {BoardId = 9, ArtefactId = 2},
 
-                new ArtefactBoard {BoardId = 4, ArtefactId = 3}
+                new ArtefactBoard {BoardId = 7, ArtefactId = 1},
+
+                new ArtefactBoard {BoardId = 9, ArtefactId = 3}
                );
 
         await db.SaveChangesAsync();
 
 
-          var results = await ArtefactHandler.GetAllArtefacts();
-          var artefacts = Assert.IsType<Ok<List<ArtefactsDto>>>(results);
-          Assert.Equal(2, artefacts.Value!.Count);
+        var results = await ArtefactHandler.GetAllArtefacts(9, db);
+        var artefacts = Assert.IsType<Ok<List<ArtefactsDto>>>(results);
+        Assert.Equal(3, artefacts.Value!.Count);
               
     }
 
