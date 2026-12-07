@@ -31,30 +31,36 @@ None.
   "role": "teacher"
 }
 ```
+
 ---
 
-## Get all users
+## Login for a user
 
-`GET /users`
-
-### Response - `200 OK`
+### Request body
 
 ```json
 {
-  "id": 0,
   "username": "string",
-  "email": "user@example.com",
-  "first_name": "string",
-  "last_name": "string",
-  "role": "teacher"
+  "password": "string"
 }
+```
+
+### Response - `200 ok`
+
+```json
+{
+  "firstname": "string",
+  "lastname": "string",
+  "username": "string"
+}
+
 ```
 
 ---
 
 ## Register a user
 
-`POST /auth/register`
+`POST /users/auth/register`
 
 ### Request body
 
@@ -260,3 +266,153 @@ No response body.
 ```
 
 ---
+
+
+# Artefact Board
+
+
+## Get an artefact's placement on a board
+
+`GET /users/{userId}/boards/{boardId}/images/{imageId}/placement`
+
+### Response - `200 OK`
+
+```json
+{
+  "boardId": "int",
+  "artefactId": "int",
+  "posX": "float",
+  "posY": "float",
+  "gridX": "int",
+  "gridY": "int"
+}
+```
+
+### Response - `404 Not Found`
+
+---
+
+## Add an artefact to a board
+
+`POST /users/{userId}/boards/{boardId}/images`
+
+### Request body
+
+```json
+{
+  "artefactId": "int"
+}
+```
+
+### Response - `200 OK` (or `201 Created`)
+
+### Response - `409 Conflict`
+
+The artefact is already on the board.
+
+---
+
+## Update the position of an artefact on a board
+
+`PATCH /users/{userId}/boards/{boardId}/images/{imageId}/position`
+
+### Request body
+
+```json
+{
+  "posX": "float",
+  "posY": "float"
+}
+```
+
+### Response - `200 OK`
+
+### Response - `404 Not Found`
+
+---
+
+## Update the grid placement of an artefact on a board
+
+`PATCH /users/{userId}/boards/{boardId}/images/{imageId}/grid`
+
+### Request body
+
+```json
+{
+  "gridX": "int",
+  "gridY": "int"
+}
+```
+
+### Response - `200 OK`
+
+### Response - `404 Not Found`
+
+---
+
+## Remove an artefact from a board
+
+`DELETE /users/{userId}/boards/{boardId}/images/{imageId}`
+
+### Response - `200 OK`
+
+---
+
+# Text-to-speech
+# ttsId is GUID
+
+## Request speech for a text
+
+`POST /ai/tts`
+```json
+{
+  "text": "string",
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34",
+  "originApp": "vta",
+  "lang": "da"
+}
+```
+
+### Response — `202 Accepted`
+
+```json
+{
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34"
+}
+```
+
+---
+
+## Get the generated audio
+
+`GET /ai/tts/{ttsId}`
+
+### Response — `200 OK`
+
+Body is `audio/wav` (binary, not JSON).
+
+### Response — `404 Not Found`
+
+The audio has not been generated yet, or the id is unknown. The frontend should retry.
+
+---
+
+## Receive generated audio (internal, AI API only)
+
+`POST /ai/tts/receive`
+
+
+### Response - `404 Not Found`
+```json
+{
+  "text": "string",
+  "ttsId": "3f2b8c1e-5a4d-4e7b-9c1a-2d6e8f0a1b34",
+  "audio": "base64-encoded WAV"
+}
+```
+
+### Response — `202 Accepted`
+
+### Response — `400 Bad Request`
+
+Audio is missing or is not valid base64.

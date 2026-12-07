@@ -23,6 +23,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Move to test directory
+        run: cd Backendv2/src/Tests
+
       - name: Restore dependencies
         run: dotnet restore
 

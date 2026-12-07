@@ -1,1 +1,102 @@
-﻿Console.WriteLine("Hello, World!");
+﻿// dotnet 10
+using DotNetEnv;
+using Microsoft.EntityFrameworkCore;
+
+// local
+using Backendv2.src;
+using Backendv2.src.DB.Data;
+using Backendv2.src.API.Routes;
+using Backendv2.src.API.Handlers;
+using Backendv2.src.API.Extensions;
+
+
+//Used to get the information from the .env file 
+Env.TraversePath().Load();
+
+
+var builder = WebApplication.CreateBuilder(args);
+
+
+// ---------------------------------------------------------------------------
+// Service registration
+// All services are registered here. Connection strings and external URLs are
+// read from configuration (.env), so nothing environment-specific is hardcoded.
+// ---------------------------------------------------------------------------
+
+//Adds the VTA databse context to the application 
+builder.Services.AddDbContext<VtaContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("VTAConnectionString"))
+           .LogTo(Console.WriteLine, LogLevel.Information)
+           ); // prints SQL to console
+
+// Adds the HttpClient service to the application, which allows for making HTTP requests to the external Core API.
+builder.Services.AddHttpClient<UserHandler>(c =>
+    c.BaseAddress = new Uri(builder.Configuration["CORE_API_URL"]
+    ?? throw new InvalidOperationException("CORE_API_URL is not set"))); // Throws on first use if CORE_API_URL is not defined in .env
+
+// Adds JWT authentication to the application, using the configuration settings from the .env file.
+builder.Services.AddJwtAuth(builder.Configuration);
+
+//Adds the DummyCore databse context to the application
+builder.Services.AddDbContext<DummyCoreContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DummyCoreConnectionString"))
+        .LogTo(Console.WriteLine, LogLevel.Information)); // prints SQL to console
+
+//Adds the TTS handler and its HttpClient to the application, pointed at the AI API
+builder.Services.AddHttpClient<TtsHandler>(c =>
+    c.BaseAddress = new Uri(builder.Configuration["AI_API_URL"]
+    ?? throw new InvalidOperationException("AI_API_URL is not set"))); // Throws on first use if AI_API_URL is not defined in .env
+
+// ---------------------------------------------------------------------------
+
+
+var app = builder.Build();
+
+app.UseForwardedHeaders();
+app.UseHttpsRedirection();
+
+
+// ---------------------------------------------------------------------------
+// Authentication and Authorization
+// The following lines are commented out for now, but should be uncommented when JWT authentication is implemented.
+// ---------------------------------------------------------------------------
+// app.UseAuthentication();
+// app.UseAuthorization();
+// ---------------------------------------------------------------------------
+
+// Temporary DB smoke tests (only in Development)
+if (app.Environment.IsDevelopment())
+{
+    app.UseTempDebug();
+
+    app.MapGroup("/dbtest")
+        .MapDbTestRoutes();
+}
+
+// Add .RequireAuthorization() when JWT authentication is implemented
+// fx:
+/* 
+ * app.MapGroup("/users/{id}/boards")
+ *  .RequireAuthorization()
+ *  .MapBoardsRoutes();
+*/
+
+app.MapGroup("/ai")
+    .MapTtsRoutes();
+
+app.MapGroup("/users")
+    .MapUsersRoutes();
+
+app.MapGroup("/ArtefactsBoards")
+    .MapArtefactBoardRoutes();
+
+app.MapGroup("/users/{id}/boards")
+    .MapBoardsRoutes();
+
+app.MapGroup("/users/{id}/boards/{boardid}/images")
+    .MapArtefactRoutes();
+
+
+app.Run();
+
+

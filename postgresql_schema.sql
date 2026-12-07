@@ -1,135 +1,97 @@
 -- Postgresql schema for VTA (utf8mb4_0900_ai_ci)
--- Creates database and tables: user, category, artefact, savedBoard, savedArtefact
+-- Creates database and tables: local_user, local_image, UserSettings, board, artefact, artefact-board, 
 -- Safe to run multiple times if the DB doesn't already exist (will error if it does)
 -- Adjust the database name if needed.
 
---Connect using \c dev_vta in psql;
-
 -- Make sure the session uses the desired charset/collation
 -- SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE DATABASE dev_vta
 SET client_encoding = 'UTF8';
 
--- Drop in dependency order (savedArtefact -> savedBoard -> artefact -> category/user)
-DROP TABLE IF EXISTS "savedArtefact";
-DROP TABLE IF EXISTS "savedBoard";
-DROP TABLE IF EXISTS "artefact";
-DROP TABLE IF EXISTS "category";
-DROP TABLE IF EXISTS "user";
+CREATE EXTENSION IF NOT EXISTS postgres_fdw;
 
--- USER
-CREATE TABLE "user" (
-  id              VARCHAR(36)   NOT NULL,
-  name            VARCHAR(50)   NULL,
-  password        VARCHAR(255)  NOT NULL,
-  "guardianKey"   VARCHAR(255)  NULL,
-  username        VARCHAR(50)   NOT NULL,
-  "nameVisible"   SMALLINT      NOT NULL DEFAULT 0,
-  "fieldCount"    INTEGER       NOT NULL DEFAULT 4,
-  PRIMARY KEY (id)
-); 
+-- Create a foreign server to connect to the dummy_core database
+CREATE SERVER IF NOT EXISTS foreign_server
+  FOREIGN DATA WRAPPER postgres_fdw
+  OPTIONS (host 'dbDummyCore', port '5432', dbname 'dummy_core_offline');
 
--- Insert a system user and a default "Session-Artefact" category if they don't already exist.
-INSERT INTO "user" (id, name, password, "guardianKey", username, "nameVisible", "fieldCount")
-VALUES ('system', 'System', '', NULL, 'system', 0, 4)
-ON CONFLICT (id) DO NOTHING;
+-- Create a user mapping for the current user to connect to the foreign server
+CREATE USER MAPPING IF NOT EXISTS FOR CURRENT_USER
+  SERVER foreign_server
+  OPTIONS (user 'dummy_core_user', password 'dummy_core_password');
 
--- CATEGORY
-CREATE TABLE category (
-  "categoryId"      VARCHAR(36)   NOT NULL,
-  "categoryIndex"   SMALLINT      CHECK ("categoryIndex"  BETWEEN 0 AND 255),
-  "userId"          VARCHAR(36)   NOT NULL,
-   name             VARCHAR(50)   NULL,
-  "imagePath"       VARCHAR(255)  NULL,
-  "modifiedDate"    TIMESTAMP     NULL,
-  "usageCount"      INTEGER       NOT NULL DEFAULT 0,
-  "lastUsedDate"    TIMESTAMP     NULL,
-  PRIMARY KEY ("categoryId"),
-  CONSTRAINT category_ibfk_1
-    FOREIGN KEY ("userId") REFERENCES "user"(id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-); 
-  CREATE INDEX IF NOT EXISTS idx_artefact_userid ON category("userId"); 
+-- Foreign table for users (data lives in dummy_core)
+CREATE FOREIGN TABLE "user" (
+  "id" INTEGER NOT NULL
+)
+SERVER foreign_server
+OPTIONS (schema_name 'public', table_name 'user');
 
-INSERT INTO category ("categoryId", "categoryIndex", "userId", name, "imagePath", "modifiedDate", "usageCount", "lastUsedDate")
-VALUES ('Session-Artefact', 0, 'system', 'Session Artefacts', NULL, NOW(), 0, NULL)
-ON CONFLICT ("categoryId") DO NOTHING;
+-- Foreign table for images (data lives in dummy_core)
+CREATE FOREIGN TABLE "image" (
+  "id" INTEGER NOT NULL
+)
+SERVER foreign_server
+OPTIONS (schema_name 'public', table_name 'image');
 
--- ARTEFACT
-CREATE TABLE artefact (
-  "artefactId"      VARCHAR(36)   NOT NULL,
-  "artefactIndex"   INTEGER       CHECK ("artefactIndex" BETWEEN 0 AND 65535),
-  "userID"          VARCHAR(36)   NOT NULL,
-  "categoryId"      VARCHAR(36)   NULL,
-  "imagePath"       VARCHAR(255)  NULL,
-  "soundPath"       VARCHAR(255)  NULL,
-  "modifiedDate"    TIMESTAMP     NULL,
-   name             VARCHAR(255)  NULL,
-  "nameShown"      	SMALLINT      NOT NULL DEFAULT 0,
-  PRIMARY KEY ("artefactId"),
-  CONSTRAINT artefact_ibfk_2
-    FOREIGN KEY ("categoryId") REFERENCES category("categoryId")
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT artefact_ibfk_1
-    FOREIGN KEY ("userID") REFERENCES "user"(id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-); 
-  CREATE INDEX IF NOT EXISTS idx_artefact_categoryid ON artefact("categoryId");
-  CREATE INDEX IF NOT EXISTS "idx_artefact_userID" ON artefact("userID");
+-- sequences for artefact and board, so id starts with 1.
+CREATE SEQUENCE "board_id_seq" AS INTEGER START WITH 1;
+CREATE SEQUENCE "artefact_id_seq" AS INTEGER START WITH 1;
 
--- SAVED BOARD
-CREATE TABLE "savedBoard" (
-  id                      VARCHAR(36)   NOT NULL,
-  name                    VARCHAR(255)  NOT NULL,
-  "userId"                VARCHAR(36)   NOT NULL,
-  "savedArtefactIds" JSONB, 
-  "artefactIds"      JSONB,
-  "snapshotPath"          VARCHAR(255)  NULL,
-  "createdDate"           TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "modifiedDate"          TIMESTAMP     NULL,
-  PRIMARY KEY (id),
-  CONSTRAINT savedBoard_ibfk_1
-    FOREIGN KEY ("userId") REFERENCES "user"(id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-); 
-  CREATE INDEX IF NOT EXISTS idx_savedBoard_userid ON "savedBoard" ("userId");
+-- Local user table to store user IDs from the foreign "user" table
+CREATE TABLE "local_user" ("id" INTEGER PRIMARY KEY);
 
--- SAVED ARTEFACT
-CREATE TABLE "savedArtefact" (
-  id            VARCHAR(36)    NOT NULL,
-  "artefactId"  VARCHAR(36)    NOT NULL,
-  "boardId"     VARCHAR(36)    NOT NULL,
-  "posX"        REAL           NOT NULL DEFAULT 0,
-  "posY"        REAL           NOT NULL DEFAULT 0,
-  width         REAL           NOT NULL DEFAULT 200,
-  height        REAL           NOT NULL DEFAULT 200,
-  "createdDate" TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "nameVisible" SMALLINT       NULL DEFAULT NULL,
-  PRIMARY KEY (id),
-  CONSTRAINT savedArtefact_ibfk_1
-    FOREIGN KEY ("artefactId") REFERENCES artefact("artefactId")
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT savedArtefact_ibfk_2
-    FOREIGN KEY ("boardId") REFERENCES "savedBoard"(id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
-); 
-  CREATE INDEX IF NOT EXISTS idx_savedArtefact_artefactid ON "savedArtefact" ("artefactId");
-  CREATE INDEX IF NOT EXISTS idx_savedArtefact_boardid ON "savedArtefact" ("boardId");
+-- Local image table to store image IDs from the foreign "image" table
+CREATE TABLE "local_image" ("id" INTEGER PRIMARY KEY);
 
--- Username is frequently used for login lookups
-CREATE INDEX IF NOT EXISTS idx_user_username ON "user"(username);
+-- User settings
+CREATE TABLE "userSettings" (
+  "userId"            INT         NOT NULL,
+  "contrast"          BOOLEAN     NOT NULL DEFAULT false,
+  "lightDarkMode"     BOOLEAN     NOT NULL DEFAULT true,
+  "language"          VARCHAR(10) NOT NULL DEFAULT 'dk',
+  "sentenceBar"       BOOLEAN     NOT NULL DEFAULT false,
+  FOREIGN KEY ("userId") REFERENCES "local_user" ("id") ON DELETE CASCADE
+);
 
--- Category queries often filter by userId and order by categoryIndex
-CREATE INDEX IF NOT EXISTS idx_category_userid_index ON category("userId", "categoryIndex");
+-- Board
+CREATE TABLE "board" (
+  "id"     INT          NOT NULL DEFAULT nextval('board_id_seq'),
+  "userId" INT          NOT NULL,
+  "name"   VARCHAR(255) NOT NULL,
+  PRIMARY KEY ("id"),
+  FOREIGN KEY ("userId") REFERENCES "local_user" ("id") ON DELETE CASCADE
+);
 
--- Artefact queries often filter by userId and categoryId together
-CREATE INDEX IF NOT EXISTS idx_artefact_userid_categoryid ON artefact("userID", "categoryId");
+-- Artefact
+CREATE TABLE "artefact" (
+  "id"       INT NOT NULL DEFAULT nextval('artefact_id_seq'), 
+  "imageId"  INT NOT NULL,
+  "useCount" INT NOT NULL DEFAULT 0,
+  PRIMARY KEY ("id"),
+  FOREIGN KEY ("imageId") REFERENCES "local_image" ("id") ON DELETE CASCADE
+);
 
--- Artefact index is used for ordering
-CREATE INDEX IF NOT EXISTS idx_artefact_index ON artefact("artefactIndex");
+-- Artefact-board
+CREATE TABLE "artefact-board" (
+  "boardId"     INT   NOT NULL,
+  "artefactId"  INT   NOT NULL,
+  "posX"        FLOAT DEFAULT 1,
+  "posY"        FLOAT DEFAULT 1,
+  "gridX"       INT   DEFAULT 1,
+  "gridY"       INT   DEFAULT 1,
+  PRIMARY KEY ("boardId", "artefactId"),
+  FOREIGN KEY ("boardId") REFERENCES "board"("id") ON DELETE CASCADE,
+  FOREIGN KEY ("artefactId") REFERENCES "artefact"("id") ON DELETE CASCADE
+);
+
+-- Populate the database with some initial data
+INSERT INTO "local_user" SELECT "id" FROM "user" ON CONFLICT DO NOTHING;
+INSERT INTO "local_image" SELECT "id" FROM "image" ON CONFLICT DO NOTHING;
+INSERT INTO "userSettings" ("userId") VALUES
+  ((SELECT "id" FROM "local_user")) ON CONFLICT DO NOTHING;
+INSERT INTO "board" ("id", "userId", "name") VALUES
+  (1, (SELECT "id" FROM "local_user"), 'Goat') ON CONFLICT DO NOTHING;
+INSERT into "artefact" ("imageId") VALUES
+  ((SELECT "id" FROM "local_image")) ON CONFLICT DO NOTHING;
+INSERT into "artefact-board" ("boardId", "artefactId", "posX", "posY", "gridX", "gridY") VALUES
+  ((SELECT "id" FROM "board"), (SELECT "id" FROM "artefact"), 34.1, 19.23, 2, 1) ON CONFLICT DO NOTHING;
