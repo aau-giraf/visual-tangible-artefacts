@@ -35,7 +35,7 @@ Never commit `app_settings.json` - put shared secrets in the ignored file only.
 For any questions or request for backend appsettings handover, contact rkrage22@student.aau.dk
 
 ## Important note:
-  Updating to latest dotnet version will *likely* [break the package responsible](https://github.com/dotnet/aspnetcore/issues/54599) for creating our swagger documentation!
+  The backend targets .NET 10. Updating .NET versions has previously likely broken the package responsible for creating our swagger documentation, so check that Swagger still works after any framework or package upgrade.
   
 ## Quick Overview
 
@@ -67,8 +67,21 @@ For any questions or request for backend appsettings handover, contact rkrage22@
   - All example secrets and configurations are in the `.env.example`
   
 - **Testing Environment:**  
-  - Tests run automatically via `dotnet test` in CI.
+  - Backend tests are written with xUnit and run automatically via `dotnet test` in CI.
+  - Integration tests run against a clean PostgreSQL container created with Testcontainers.
   - EF migrations are auto-generated at test runtime, so no manual SQL scripts are needed.
+
+## Backend Overview
+ 
+The backend is a **.NET 10** API built with **Minimal APIs**. Endpoints are exposed as REST resources and the request logic lives in dedicated **handlers**, so endpoint definitions stay thin and map straight to a handler.
+ 
+| Area | Technology |
+|------|------------|
+| Framework | .NET 10 (ASP.NET Core Minimal API) |
+| API style | REST, with handlers per endpoint |
+| Database | PostgreSQL via EF Core (Npgsql), database-first |
+| Testing | xUnit, with Testcontainers for integration tests |
+
 
 ## Contributing to Visual Tangible Artefacts
 
@@ -193,7 +206,6 @@ This project follows established industry standards for API design and client-si
 Key conventions applied in this project:
 
 - **Flat resource-noun routes.** Endpoints use plural nouns representing the resource (`/api/Boards`, `/api/Artefacts`, `/api/Categories`, `/api/Sync`), not verb-based or namespace-nested paths. User identity comes from the JWT token, not the URL.
-- **One-level nesting only for true parent-child relationships.** Example: `/api/Boards/{boardId}/SavedArtefacts` — a saved artefact only exists in the context of a board.
 - **Standard HTTP verbs** map to CRUD:
   | Verb | Meaning |
   |------|---------|

@@ -1,139 +1,256 @@
-# Docker Setup for VTA
+# Docker Setup
 
-This guide explains how to run the Visual Tangible Artefacts application using Docker.
+This project uses Docker Compose to run two PostgreSQL databases locally. Both databases are created automatically from SQL schema files the first time the containers start.
+
+## Overview
+
+| Service | Container name | Purpose | Schema file |
+|---|---|---|---|
+| `dbDummyCore` | `dummy_core_postgres_offline` | Offline dummy version of the Core database | `postgresql_dummy_core_schema.sql` |
+| `dbVTA` | `vta-postgres` | The VTA database | `postgresql_schema.sql` |
+
+Both services:
+
+- use the `postgres:16` image
+- run on the shared `vta-network` bridge network
+- restart automatically unless manually stopped (`unless-stopped`)
+- store their data in named Docker volumes, so data survives container restarts
+
+`dbVTA` has `depends_on` with `condition: service_healthy` on `dbDummyCore`, so the VTA database only starts once the dummy Core database is healthy and accepting connections.
 
 ## Prerequisites
 
-- Docker (version 20.10 or later)
-- Docker Compose (version 2.0 or later)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**
+- A `.env` file in the repository root (see below)
+- The two schema files in the repository root:
+  - `postgresql_dummy_core_schema.sql`
+  - `postgresql_schema.sql`
 
-## Quick Start
+## Environment variables
 
-1. **Start all services:**
-   ```bash
-   docker-compose up -d
-   ```
+Credentials and ports are read from the `.env` file in the repository root. The compose file expects these variables:
 
-2. **Access the services:**
-   - Frontend: http://localhost:8080
-   - Backend API: http://localhost:5192
-   - Backend Swagger: http://localhost:5192/swagger
-   - PostgreSQL: localhost:5432
+| Variable | Used by | Description |
+|---|---|---|
+| `POSTGRES_DUMMY_DB` | `dbDummyCore` | Database name |
+| `POSTGRES_DUMMY_USER` | `dbDummyCore` | Database user |
+| `POSTGRES_DUMMY_PASSWORD` | `dbDummyCore` | User password |
+| `POSTGRES_DUMMY_PORT` | `dbDummyCore` | Host port mapped to container port 5432 |
+| `POSTGRES_VTA_DB` | `dbVTA` | Database name |
+| `POSTGRES_VTA_USER` | `dbVTA` | Database user |
+| `POSTGRES_VTA_PASSWORD` | `dbVTA` | User password |
+| `POSTGRES_VTA_PORT` | `dbVTA` | Host port mapped to container port 5432 |
 
-3. **Stop all services:**
-   ```bash
-   docker-compose down
-   ```
+Example `.env` (replace with your own values):
 
-4. **Stop and remove volumes (clean database):**
-   ```bash
-   docker-compose down -v
-   ```
-   
-5. **Start and force recreate:**
-6. ```bash
-   docker-compose up -d --build --force-recreate
-   ```
+```env
+# ==================== DATABASES ====================
 
-## Services
+# VTA Configuration
+POSTGRES_VTA_DB=vta_dev
+POSTGRES_VTA_USER=vta_user
+POSTGRES_VTA_PASSWORD=vta_password
+POSTGRES_VTA_PORT=5432
 
-### PostgreSQL Database
-- **Container:** `vta-postgres`
-- **Port:** 5432
-- **Database:** `vta_dev`
-- **User:** `vta_user`
-- **Password:** `vta_password`
+# Dummy Core Configuration
+POSTGRES_DUMMY_DB=dummy_core_offline
+POSTGRES_DUMMY_USER=dummy_core_user
+POSTGRES_DUMMY_PASSWORD=dummy_core_password
+POSTGRES_DUMMY_PORT=5433
 
-### Backend API
-- **Container:** `vta-backend`
-- **Port:** 5192 (maps to container port 8080)
-- **Environment:** Development
-- **Connection String:** Configured automatically to connect to PostgreSQL
+# Connection Strings
+# Format: Server=localhost;Port=${POSTGRES_VTA_PORT};Database=${POSTGRES_VTA_DB};User Id=${POSTGRES_VTA_USER};Password=${POSTGRES_VTA_PASSWORD}
+# Built from the POSTGRES_* variables above, so they must be defined first.
 
-### Frontend
-- **Container:** `vta-frontend`
-- **Port:** 8080 (maps to container port 80)
-- **Technology:** Flutter Web served by nginx
+ConnectionStrings__VTAConnectionString=Server=localhost;Port=${POSTGRES_VTA_PORT};Database=${POSTGRES_VTA_DB};User Id=${POSTGRES_VTA_USER};Password=${POSTGRES_VTA_PASSWORD}
+ConnectionStrings__DummyCoreConnectionString=Server=localhost;Port=${POSTGRES_DUMMY_PORT};Database=${POSTGRES_DUMMY_DB};User Id=${POSTGRES_DUMMY_USER};Password=${POSTGRES_DUMMY_PASSWORD}
 
-## Environment Variables
 
-You can customize the configuration by creating a `.env` file in the root directory. See `.env.example` for available options.
+# ==================== BACKEND ====================
 
-**Important:** Change the JWT secret in production!
+# Backend Configuration
+ASPNETCORE_ENVIRONMENT=Development
+ASPNETCORE_URLS=http://+:8080
 
-## Useful Commands
+# JWT Secret (CHANGE THIS IN PRODUCTION - minimum 32 characters)
+JWT__SECRET=your-secret-key-change-this-in-production-minimum-32-characters-long
 
-### View logs
-```bash
-# All services
-docker-compose logs -f
 
-# Specific service
-docker-compose logs -f backend
-docker-compose logs -f frontend
-docker-compose logs -f postgres
+# ==================== TTS (Text-to-Speech) ====================
+
+# AI API Configuration
+# Base URL of the AI API that does the speech synthesis
+AI_API_PORT=8100
+AI_API_URL=http://localhost:${AI_API_PORT}/
+
+# TTS Audio Storage
+# Temporary folder for received .wav files (named by ttsId)
+TTS_AUDIO_PATH=tmp/tts
+
+
+# ==================== CORE API ====================
+
+# Core API Configuration
+# Base URL of the Core API that handles the main logic of the application
+CORE_API_PORT=8080
+CORE_API_URL=http://localhost:${CORE_API_PORT}/
 ```
 
-### Rebuild containers after code changes
-```bash
-# Rebuild all
-docker-compose up -d --build
+## Starting the databases
 
-# Rebuild specific service
-docker-compose up -d --build backend
-docker-compose up -d --build frontend
+Make sure Docker Desktop is running, then run this from the repository root:
+
+```bash
+docker compose up -d
 ```
 
-### Access PostgreSQL database
+The first start creates both databases from the SQL schema files and may take a little while.
+
+To check that the containers are running:
+
 ```bash
-docker exec -it vta-postgres psql -U vta_user -d vta_dev
+docker compose ps
 ```
 
-### Execute commands in containers
-```bash
-# Backend
-docker exec -it vta-backend /bin/bash
+Both services should show as running, and `dbDummyCore` should show as `healthy`.
 
-# Frontend
-docker exec -it vta-frontend /bin/sh
+## Connecting to the databases
+
+Look in the `.env` file for the credentials. With the default ports (`5432` and `5433`) the connection details are:
+
+| | Dummy Core | VTA |
+|---|---|---|
+| Host | `localhost` | `localhost` |
+| Port | `5432` | `5433` |
+| Database | `POSTGRES_DUMMY_DB` | `POSTGRES_VTA_DB` |
+| User | `POSTGRES_DUMMY_USER` | `POSTGRES_VTA_USER` |
+| Password | `POSTGRES_DUMMY_PASSWORD` | `POSTGRES_VTA_PASSWORD` |
+
+Example connection string for the VTA database:
+
+```
+Host=localhost;Port=5433;Database=<POSTGRES_VTA_DB>;Username=<POSTGRES_VTA_USER>;Password=<POSTGRES_VTA_PASSWORD>
 ```
 
-### Check service health
+Between containers on `vta-network`, use the service name as host (`dbDummyCore`, `dbVTA`) and the internal port `5432`.
+
+You can also open a `psql` shell directly inside a container:
+
 ```bash
-docker-compose ps
+docker exec -it vta-postgres psql -U <POSTGRES_VTA_USER> -d <POSTGRES_VTA_DB>
 ```
 
-## Database Initialization
+## Common commands
 
-The database schema will be created automatically when the backend first connects to PostgreSQL. The backend uses Entity Framework Core's `EnsureCreated()` or migrations to set up the database.
+| Command | What it does |
+|---|---|
+| `docker compose up -d` | Start the databases in the background |
+| `docker compose ps` | Show status of the services |
+| `docker compose logs -f dbVTA` | Follow the logs of a service |
+| `docker compose stop` | Stop the containers (data is kept) |
+| `docker compose down` | Stop and remove containers (data volumes are kept) |
+| `docker compose down -v` | Stop and remove containers **and delete all data** |
 
-If you need to reset the database:
+## Changing the database schema
+
+The SQL scripts in `/docker-entrypoint-initdb.d/` only run on the **first startup**, when the data volume is empty. If you change a schema file, reset the databases so the changes are applied:
+
 ```bash
-docker-compose down -v
-docker-compose up -d
+docker compose down -v
+docker compose up -d
 ```
+
+> **Warning:** `down -v` deletes the volumes `dbVTA_data` and `dbDummyCore_data`, so all data in both databases is lost.
 
 ## Troubleshooting
 
-### Backend can't connect to PostgreSQL
-- Ensure the PostgreSQL container is healthy: `docker-compose ps`
-- Check PostgreSQL logs: `docker-compose logs postgres`
-- The backend waits for the PostgreSQL health check before starting
+### Port already in use
 
-### Frontend can't reach backend
-- Update `Frontend/vta_app/assets/cfg/app_settings.json` to point to `http://localhost:5192/api/`
-- Or access from host: `http://localhost:5192/api/`
+Make sure no other service on your machine uses the ports set in `.env` (`5432` and `5433`). Either stop the other service (e.g. a local PostgreSQL installation) or change the port in the `.env` file.
 
-### Permission issues with Assets folder
+### Schema changes are not showing up
+
+The init scripts only run on first startup. Run `docker compose down -v` followed by `docker compose up -d`.
+
+### `dbVTA` does not start
+
+`dbVTA` waits for `dbDummyCore` to become healthy. Check its status and logs:
+
 ```bash
-docker exec -it vta-backend chmod -R 777 /app/Assets
+docker compose ps
+docker compose logs dbDummyCore
 ```
 
-## Production Considerations
+### Healthcheck keeps failing
 
-1. **Change default passwords** in `docker-compose.yml` or use a `.env` file
-2. **Set a strong JWT secret** (minimum 32 characters)
-3. **Use Docker secrets** for sensitive data
-4. **Enable HTTPS** with reverse proxy (nginx/traefik)
-5. **Set up persistent volumes** with proper backup strategy
-6. **Review security settings** for PostgreSQL and API
+The healthcheck for `dbDummyCore` currently has the user and database name hardcoded:
+
+```yaml
+test: ["CMD-SHELL", "pg_isready -U dummy_core_user -d dummy_core_offline"]
+```
+
+If the values of `POSTGRES_DUMMY_USER` or `POSTGRES_DUMMY_DB` in `.env` are different from `dummy_core_user` and `dummy_core_offline`, the healthcheck will fail and `dbVTA` will never start. Either use those exact values in `.env`, or change the healthcheck to use the variables:
+
+```yaml
+test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_DUMMY_USER} -d ${POSTGRES_DUMMY_DB}"]
+```
+
+### Docker Desktop is not running
+
+If you get an error like `Cannot connect to the Docker daemon`, start Docker Desktop and wait until it reports that it is running before trying again.
+
+## Reference: `docker-compose.yml`
+
+```yaml
+services:
+
+  dbDummyCore:
+    image: postgres:16
+    container_name: dummy_core_postgres_offline
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DUMMY_DB}
+      POSTGRES_USER: ${POSTGRES_DUMMY_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_DUMMY_PASSWORD}
+    ports:
+      - "${POSTGRES_DUMMY_PORT}:5432"
+    volumes:
+      - dbDummyCore_data:/var/lib/postgresql/data
+      - ./postgresql_dummy_core_schema.sql:/docker-entrypoint-initdb.d/postgresql_dummy_core_schema.sql:ro
+    networks:
+      - vta-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dummy_core_user -d dummy_core_offline"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dbVTA:
+    image: postgres:16
+    container_name: vta-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_VTA_DB}
+      POSTGRES_USER: ${POSTGRES_VTA_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_VTA_PASSWORD}
+    ports:
+      - "${POSTGRES_VTA_PORT}:5432"
+    volumes:
+      - dbVTA_data:/var/lib/postgresql/data
+      - ./postgresql_schema.sql:/docker-entrypoint-initdb.d/postgresql_schema.sql:ro
+    networks:
+      - vta-network
+    depends_on:
+      dbDummyCore:
+        condition: service_healthy
+
+networks:
+  vta-network:
+    driver: bridge
+
+volumes:
+  dbVTA_data:
+    driver: local
+  dbDummyCore_data:
+    driver: local
+```
