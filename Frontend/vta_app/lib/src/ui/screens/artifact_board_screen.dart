@@ -16,6 +16,7 @@ import 'package:vta_app/src/ui/screens/teachers_hub_panel.dart';
 import 'package:vta_app/src/ui/widgets/board/board_bar.dart';
 import 'package:vta_app/src/ui/widgets/board/billeder_view.dart';
 import 'package:vta_app/src/ui/widgets/board/personlig_view.dart';
+import 'package:vta_app/src/ui/widgets/board/settings_hub_view.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('ArtifactBoardScreen');
@@ -41,16 +42,13 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
   List<Category>? categories;
   static const String _controllerKey = 'ArtifactBoardController';
 
-  bool _hubOpen = false;
-  bool _boardsOpen = false;
-  bool _billederOpen = false;
-  bool _personligOpen = false;
+    bool _hubOpen = false;
+  HubTab? _openTab; // page shown next to the panel (null = menu only)
+
   void _closeHub() {
     setState(() {
       _hubOpen = false;
-      _boardsOpen = false;
-      _billederOpen = false;
-      _personligOpen = false;
+      _openTab = null;
     });
   }
 
@@ -218,6 +216,26 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
     double boardsLeft = boxLeft + panelWidth;
     double boardsWidth = screenWidth - boxLeft * 2 - panelWidth;
 
+        final pageRadius = BorderRadius.horizontal(
+      right: Radius.circular(boxRadius),
+    );
+
+    // A page next to the panel: only the open one is visible and clickable
+    Widget hubPage(HubTab tab, Widget child) => Positioned(
+          top: panelTop,
+          height: panelHeight,
+          left: boardsLeft,
+          width: boardsWidth,
+          child: IgnorePointer(
+            ignoring: _openTab != tab,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: _openTab == tab ? 1 : 0,
+              child: child,
+            ),
+          ),
+        );
+
     return Scaffold(
       body: Stack(
         children: [
@@ -332,37 +350,17 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
             left: _hubOpen ? boxLeft : -panelWidth - 40,
             child: IgnorePointer(
               ignoring: !_hubOpen,
-                            child: TeachersHubPanel(
+              child: TeachersHubPanel(
                 isOpen: _hubOpen,
-                selectedTab: _boardsOpen
-                    ? HubTab.boards
-                    : _billederOpen
-                        ? HubTab.images
-                        : _personligOpen
-                            ? HubTab.personalization
-                            : null,
+                selectedTab: _openTab,
                 borderRadius: BorderRadius.horizontal(
                   left: Radius.circular(boxRadius),
                 ),
-                onBoards: () => setState(() {
-                  _boardsOpen = true;
-                  _billederOpen = false;
-                  _personligOpen = false;
-                }),
-                onImages: () => setState(() {
-                  _billederOpen = true;
-                  _boardsOpen = false;
-                  _personligOpen = false;
-                }),
-                onPersonalization: () => setState(() {
-                  _personligOpen = true;
-                  _boardsOpen = false;
-                  _billederOpen = false;
-                }),
-                onSettings: () {
-                  _closeHub();
-                  Navigator.of(context).pushNamed('/settings');
-                },
+                onBoards: () => setState(() => _openTab = HubTab.boards),
+                onImages: () => setState(() => _openTab = HubTab.images),
+                onSettings: () => setState(() => _openTab = HubTab.settings),
+                onPersonalization: () =>
+                    setState(() => _openTab = HubTab.personalization),
                 onLogout: () {
                   _closeHub();
                   widget.authController.logout(context);
@@ -395,69 +393,39 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
           ),
 
           // Boards
-          Positioned(
-            top: panelTop,
-            height: panelHeight,
-            left: boardsLeft,
-            width: boardsWidth,
-            child: IgnorePointer(
-              ignoring: !_boardsOpen,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _boardsOpen ? 1 : 0,
-                child: BoardsView(
-                  isOpen: _boardsOpen,
-                  controller: controller,
-                  onClose: _closeHub,
-                  borderRadius: BorderRadius.horizontal(
-                    right: Radius.circular(boxRadius),
-                  ),
-                ),
-              ),
+                    // Pages next to the panel
+          hubPage(
+            HubTab.boards,
+            BoardsView(
+              isOpen: _openTab == HubTab.boards,
+              controller: controller,
+              onClose: _closeHub,
+              borderRadius: pageRadius,
             ),
           ),
-
-          // Billeder
-          Positioned(
-            top: panelTop,
-            height: panelHeight,
-            left: boardsLeft,
-            width: boardsWidth,
-            child: IgnorePointer(
-              ignoring: !_billederOpen,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _billederOpen ? 1 : 0,
-                child: BillederView(
-                  isOpen: _billederOpen,
-                  artefactController: artifactController,
-                  boardController: controller,
-                  onClose: _closeHub,
-                  borderRadius: BorderRadius.horizontal(
-                    right: Radius.circular(boxRadius),
-                  ),
-                ),
-              ),
+          hubPage(
+            HubTab.images,
+            BillederView(
+              isOpen: _openTab == HubTab.images,
+              artefactController: artifactController,
+              boardController: controller,
+              onClose: _closeHub,
+              borderRadius: pageRadius,
             ),
           ),
-                    // Personlig Tilpasning
-          Positioned(
-            top: panelTop,
-            height: panelHeight,
-            left: boardsLeft,
-            width: boardsWidth,
-            child: IgnorePointer(
-              ignoring: !_personligOpen,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _personligOpen ? 1 : 0,
-                child: PersonligView(
-                  onClose: _closeHub,
-                  borderRadius: BorderRadius.horizontal(
-                    right: Radius.circular(boxRadius),
-                  ),
-                ),
-              ),
+          hubPage(
+            HubTab.personalization,
+            PersonligView(
+              onClose: _closeHub,
+              borderRadius: pageRadius,
+            ),
+          ),
+          hubPage(
+            HubTab.settings,
+            SettingsHubView(
+              controller: widget.settingsController,
+              onClose: _closeHub,
+              borderRadius: pageRadius,
             ),
           ),
         ],

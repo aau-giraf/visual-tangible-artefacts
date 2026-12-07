@@ -26,21 +26,34 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          title: const Text('Settings'),
-        ),
-        body: ListenableBuilder(
-          listenable: controller,
-          builder: (context, child) {
-            return ListView(
-              children: [
-                buildProfilePicture(context),
-                buildTextUnderImages(),
-                buildLinearArtifactCount() /*, buildLanguage()*/
-              ],
-            );
-          },
-        ));
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
+      body: SettingsContent(controller: controller),
+    );
+  }
+}
+
+/// The settings themselves
+class SettingsContent extends StatelessWidget {
+  const SettingsContent({super.key, required this.controller});
+
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) {
+        return ListView(
+          children: [
+            buildProfilePicture(context),
+            buildTextUnderImages(),
+            buildLinearArtifactCount() /*, buildLanguage()*/
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _onToggleTextUnderImages(bool value) async {
@@ -52,9 +65,6 @@ class SettingsView extends StatelessWidget {
     await controller.updateLinearArtifactCount(linearArtifactCount);
   }
 
-  /* Future<void> _onToggleLocalization(int? value) async {
-    await controller.updateLocalization(Localization.values[value ?? 0]);
-  } */
 
   Widget buildProfilePicture(BuildContext context) {
     return _ProfilePictureSettingsTile();
@@ -88,19 +98,6 @@ class SettingsView extends StatelessWidget {
       onChange: _onChangeLinearArtifactCount,
     );
   }
-
-/*
-  Widget buildLanguage() {
-    return DropDownSettingsTile(
-      title: "Sprog",
-      settingKey: "languageSetting",
-      selected: controller.localization.index,
-      leading: Icon(Icons.language),
-      values: Map.fromEntries(Localization.values
-          .map((e) => MapEntry(e.index, e.name.capitalize()))),
-      onChange: _onToggleLocalization,
-    );
-  }*/
 }
 
 class _ProfilePictureSettingsTile extends StatefulWidget {

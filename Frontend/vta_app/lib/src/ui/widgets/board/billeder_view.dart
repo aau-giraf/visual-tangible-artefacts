@@ -450,7 +450,19 @@ class _BillederViewState extends State<BillederView> {
       imageUrl: artefact.imageUrl,
       headers: _headers(),
     );
-    if (added && mounted) widget.onClose();
+    if (!added || !mounted) return;
+    // Stay on the pictures page, just confirm where the picture went
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          'Tilføjet til "${widget.boardController.activeBoard.title}"',
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   // --- Edit / move / delete ---
