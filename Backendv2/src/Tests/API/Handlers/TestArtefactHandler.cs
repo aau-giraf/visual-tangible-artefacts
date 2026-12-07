@@ -105,13 +105,13 @@ public class ArtefactHandlerTests
 
                db.Artefacts.AddRange(
 
-                new Artefact {Id = 0, ImageId = 1, UseCount = 2},
+                new Artefact {Id = 1, ImageId = 1, UseCount = 2},
 
-                new Artefact {Id = 1, ImageId = 2, UseCount = 3},
+                new Artefact {Id = 2, ImageId = 2, UseCount = 3},
 
-                new Artefact {Id = 2, ImageId = 3, UseCount = 4},
+                new Artefact {Id = 3, ImageId = 3, UseCount = 4},
 
-                new Artefact {Id = 3, ImageId = 4, UseCount = 5}
+                new Artefact {Id = 4, ImageId = 4, UseCount = 5}
                );
 
                db.Boards.AddRange(
@@ -123,7 +123,7 @@ public class ArtefactHandlerTests
 
                db.ArtefactBoards.AddRange(
 
-                new ArtefactBoard {BoardId = 9, ArtefactId = 0},
+                new ArtefactBoard {BoardId = 9, ArtefactId = 1},
 
                 new ArtefactBoard {BoardId = 9, ArtefactId = 2},
 
@@ -137,6 +137,6 @@ public class ArtefactHandlerTests
 
         var results = await ArtefactHandler.GetAllArtefacts(9, db);
         var artefacts = Assert.IsType<Ok<List<ArtefactsDto>>>(results);
-        Assert.Equal(3, artefacts.Value!.Count);         
+        Assert.Equal(4, artefacts.Value!.Count);         
     }
 }
