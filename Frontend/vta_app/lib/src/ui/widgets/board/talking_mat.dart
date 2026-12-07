@@ -5,7 +5,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:just_audio/just_audio.dart';
 import 'package:get_it/get_it.dart';
-import 'package:http/http.dart' as http;
 import 'package:vta_app/src/controllers/talkingmat_controller.dart';
 import 'package:vta_app/src/singletons/token.dart';
 import 'package:vta_app/src/controllers/artifact_controller.dart';
@@ -33,7 +32,7 @@ class TalkingMat extends StatefulWidget {
   final OnBoardLoaded? onBoardLoaded;
   final bool readOnly;
 
-  TalkingMat({
+  const TalkingMat({
     super.key,
     this.artifacts,
     required TalkingmatController controller,
@@ -58,10 +57,9 @@ class TalkingMatState extends State<TalkingMat>
   bool isGestureInsideMat = false;
   bool _isDraggingOverTrashCan = false;
   bool _isHoveringTrashCan = false;
-  bool _isPlayingAllSounds = false;
   BoardArtefact? _draggedArtifactBeingDeleted;
   // Track if any artifact is currently being dragged to prevent size updates
-  bool _isDragging = false;
+  final bool _isDragging = false;
   final AudioPlayer _audioPlayer = AudioPlayer();
   final BoardLayoutService _boardLayoutService = BoardLayoutService();
   String? _currentBoardId; // Track the current board being edited
@@ -776,7 +774,7 @@ class TalkingMatState extends State<TalkingMat>
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   spreadRadius: 2,
                   blurRadius: 2,
                   offset: const Offset(0, 4),
@@ -843,10 +841,10 @@ class TalkingMatState extends State<TalkingMat>
                                   decoration: BoxDecoration(
                                     color:
                                         const Color.fromARGB(255, 216, 216, 216)
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
+                                        color: Colors.black.withValues(alpha: 0.2),
                                         blurRadius: 15,
                                         spreadRadius: 2,
                                         offset: const Offset(0, 6),
@@ -1083,7 +1081,7 @@ class TalkingMatState extends State<TalkingMat>
           },
           style: IconButton.styleFrom(
             backgroundColor: Colors.transparent,
-            hoverColor: const Color.fromARGB(255, 244, 0, 0).withOpacity(0.9),
+            hoverColor: const Color.fromARGB(255, 244, 0, 0).withValues(alpha: 0.9),
             shape: const CircleBorder(),
           ),
         ),
