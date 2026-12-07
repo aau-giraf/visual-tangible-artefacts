@@ -123,5 +123,4 @@ In this table there are issue that we (the last group) dint have the time to mak
 |------|-------------|
 | Authentication | The API does not yet use tokens and does not check whether a user is logged in. Add token-based authentication and require it on protected endpoints. |
 | Testing | Tests for all user methods are missing. Add tests for the user handlers and routes. |
-| Testing | A test fails in artefats that needs to be fixed |
 | Core integration | Requests to the Core API for image generation are missing. Add a handler and route for them. |
