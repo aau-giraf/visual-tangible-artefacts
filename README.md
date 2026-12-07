@@ -235,3 +235,7 @@ Current state of the Flutter app:
 > **Note:** The app does not yet have a formal Repository layer separating local DB from remote API. This is tracked as a planned improvement. See `docs/improvement_proposals.md` for details.
 
 ---
+
+## Note
+
+In the branch `deprecated-main` are the old backend if there could be a need for the old code
