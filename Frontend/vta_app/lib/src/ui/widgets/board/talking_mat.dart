@@ -867,6 +867,7 @@ class TalkingMatState extends State<TalkingMat>
                               });
                             },
                             onDragEnd: (details) {
+                              if (details.wasAccepted) return; // dropped on the sentence bar or trash: don't move it
                               // Don't update position if this artifact was deleted (dropped on trashcan)
                               if (_draggedArtifactBeingDeleted == artefact) {
                                 _draggedArtifactBeingDeleted = null;

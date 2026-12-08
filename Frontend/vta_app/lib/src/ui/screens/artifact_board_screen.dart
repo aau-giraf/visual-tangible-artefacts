@@ -5,7 +5,6 @@ import 'package:vta_app/src/controllers/auth_controller.dart';
 import 'package:vta_app/src/settings/settings_controller.dart';
 import 'package:vta_app/src/controllers/artifact_board_controller.dart';
 import 'package:vta_app/src/modelsDTOs/category.dart';
-import '../widgets/board/relational_board_button.dart';
 import '../widgets/board/quickchat.dart';
 import 'package:vta_app/src/modelsDTOs/user.dart' as user_model;
 import 'package:vta_app/src/ui/widgets/board/talking_mat.dart';
@@ -17,6 +16,8 @@ import 'package:vta_app/src/ui/widgets/board/board_bar.dart';
 import 'package:vta_app/src/ui/widgets/board/billeder_view.dart';
 import 'package:vta_app/src/ui/widgets/board/personlig_view.dart';
 import 'package:vta_app/src/ui/widgets/board/settings_hub_view.dart';
+import 'package:vta_app/src/ui/widgets/board/sentence_bar.dart';
+import 'package:vta_app/src/ui/widgets/board/board_artifact.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('ArtifactBoardScreen');
@@ -43,6 +44,9 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
   static const String _controllerKey = 'ArtifactBoardController';
 
     bool _hubOpen = false;
+    bool _sentenceOpen = false;
+    final List<BoardArtefact> _sentence = [];
+    
   HubTab? _openTab; // page shown next to the panel (null = menu only)
 
   void _closeHub() {
@@ -200,12 +204,15 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
     var artifactController = widget.artifactController;
     categories = artifactController.categories;
 
-    // Height of the board area (same math as the container below)
+    // Height of the board area 
     double boardAreaHeight =
         screenHeight - categoriesWidgetHeight - safeTop - dividerHeight;
 
-    // Panel geometry: tweak these to line up with the board box
+    
     double panelWidth = (screenWidth * 0.32).clamp(200.0, 320.0);
+    final double sentenceBarHeight = screenWidth > 600 ? 100 : 48;
+    final double toggleSize = screenWidth > 600 ? 56 : 48;
+    final double burgerSpace = screenWidth > 600 ? 66 : 54; // room for the hub burger
     double boxLeft = padding * 2; // container padding + board padding
     double boxMarginY = 5; // gap between board area edge and the box
     double boxRadius = 20; // corner radius of the box
@@ -275,30 +282,38 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
                                       ),
                               ),
                             ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                    left: screenWidth > 600 ? 20 : 10),
-                                child: RelationalBoardButton(
-                                  onPressed: () {
-                                    controller.switchCurrentBoard();
-                                  },
-                                  icon: controller.showDirectional
-                                      ? Icon(
-                                          IconData(0xf685,
-                                              fontFamily: 'MaterialIcons'),
-                                          size: screenWidth > 600 ? 24.0 : 20.0,
-                                        )
-                                      : Icon(
-                                          IconData(0xf601,
-                                              fontFamily: 'MaterialIcons'),
-                                          size: screenWidth > 600 ? 24.0 : 20.0,
-                                        ),
-                                ),
+                            QuickChatButton(topOffset: toggleSize - 2),
+                            // Sentence bar: slides down from the top of the box
+                            AnimatedPositioned(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOutCubic,
+                              top: _sentenceOpen
+                                  ? 5
+                                  : -(sentenceBarHeight + 20),
+                              left: burgerSpace - 4,
+                              right: toggleSize + 16,
+                              child: SentenceBar(
+                                height: sentenceBarHeight,
+                                words: _sentence,
+                                onAdd: (artefact) => setState(() => _sentence.add(artefact)),
+                                onBackspace: () {
+                                  if (_sentence.isNotEmpty) {
+                                    setState(() => _sentence.removeLast());
+                                  }
+                                },
                               ),
                             ),
-                            const QuickChatButton(),
+                            // Toggle: the speaker button in the top-right corner
+                            Positioned(
+                              top: 8,
+                              right: 10,
+                              child: SentenceToggleButton(
+                                size: toggleSize,
+                                isOpen: _sentenceOpen,
+                                onPressed: () => setState(
+                                    () => _sentenceOpen = !_sentenceOpen),
+                              ),
+                            ),
                           ],
                         ),
                       ),

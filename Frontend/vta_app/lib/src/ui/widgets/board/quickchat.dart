@@ -5,7 +5,9 @@ import 'package:logging/logging.dart';
 
 final _log = Logger('Quickchat');
 class QuickChatButton extends StatefulWidget {
-  const QuickChatButton({super.key});
+  const QuickChatButton({super.key, this.topOffset = 0});
+  final double topOffset;
+
 
   @override
   State<QuickChatButton> createState() => _QuickChatButtonState();
@@ -74,7 +76,7 @@ class _QuickChatButtonState extends State<QuickChatButton> {
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
     double fabSize = screenWidth > 600 ? 60.0 : 48.0;
-    double popupTop = screenWidth > 600 ? 30.0 : 15.0;
+    double popupTop = (screenWidth > 600 ? 30.0 : 15.0) + widget.topOffset;
     double popupRight = screenWidth > 600 ? 100.0 : 70.0;
 
     return Stack(
@@ -127,9 +129,9 @@ class _QuickChatButtonState extends State<QuickChatButton> {
           alignment: Alignment.topRight,
           child: SizedBox(
             width: fabSize,
-            height: fabSize,
+            height: fabSize + widget.topOffset,
             child: Padding(
-              padding: const EdgeInsets.only(top: 20, right: 20),
+              padding: EdgeInsets.only(top: 20 + widget.topOffset, right: 20),
               child: FloatingActionButton(
                 onPressed: () {
                   setState(() {
