@@ -282,7 +282,7 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
                                       ),
                               ),
                             ),
-                            QuickChatButton(topOffset: toggleSize - 2),
+                            //QuickChatButton(topOffset: toggleSize - 2),
                             // Sentence bar: slides down from the top of the box
                             AnimatedPositioned(
                               duration: const Duration(milliseconds: 250),

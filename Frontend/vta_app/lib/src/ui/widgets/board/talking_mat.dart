@@ -906,6 +906,7 @@ class TalkingMatState extends State<TalkingMat>
                   children: [
                     ...itemWidgets,
                     // Trashcan positioned on top with higher z-index
+                    if (false)
                     Positioned(
                       bottom: 0,
                       left: 0,

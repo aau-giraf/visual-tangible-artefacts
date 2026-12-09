@@ -182,7 +182,7 @@ class LinearBoardState extends State<LinearBoard>
                 ),
               ),
             ),
-            _buildInteractiveTrashcan(context),
+            //_buildInteractiveTrashcan(context),
           ],
         ),
 
