@@ -12,7 +12,7 @@ using Backendv2.src.DB.Data.Models.VTAModels;
 
 namespace Tests.API.Handlers;
 
-public class UserSettingsHandlerTests
+public class TestUserSettingsHandler
 {
     // Each test gets its own isolated in-memory database
     private static VtaContext CreateContext(string TestDb)

@@ -51,7 +51,7 @@ public class ArtefactHandlerTests
         ArtefactId = 7
     });
 
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var result = await ArtefactHandler.GetArtefact(7, 4, db);
         var artefact = Assert.IsType<Ok<ArtefactsDto>>(result);
@@ -88,7 +88,7 @@ public class ArtefactHandlerTests
         Name = "My Board"
     });
 
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var result = await ArtefactHandler.GetArtefact(8, 4, db);
         Assert.IsType<NotFound>(result);
@@ -132,7 +132,7 @@ public class ArtefactHandlerTests
                 new ArtefactBoard {BoardId = 9, ArtefactId = 3}
                );
 
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
 
         var results = await ArtefactHandler.GetAllArtefacts(9, db);
