@@ -2,7 +2,6 @@
 
 This repository is a monorepo containing both frontend and backend code for the VTA (Visual Tangible Artefacts) project. It is part of the GIRAF ecosystem.
 
-**Contact:** For any questions or requests about the backend, contact Daniel Alberg Ibrahim (2026) at dibrah24@student.aau.dk
 
 **Table of Contents**  
 - [Quick Overview](#quick-overview)
@@ -34,7 +33,7 @@ Never commit `app_settings.json` - put shared secrets in the ignored file only.
 
 
 ## Questions and appsettings handover
-For any questions or request for backend appsettings handover, contact rkrage22@student.aau.dk
+For any questions or requests about the backend, contact Daniel Alberg Ibrahim (2026) at dibrah24@student.aau.dk or Cecilie Marie Andersen Lassen (2026) at classe23@student.aau.dk
 
 ## Important note:
   The backend targets .NET 10. Updating .NET versions has previously likely broken the package responsible for creating our swagger documentation, so check that Swagger still works after any framework or package upgrade.
