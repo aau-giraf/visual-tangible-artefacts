@@ -2,6 +2,8 @@
 
 This repository is a monorepo containing both frontend and backend code for the VTA (Visual Tangible Artefacts) project. It is part of the GIRAF ecosystem.
 
+**Contact:** For any questions or requests about the backend, contact Daniel Alberg Ibrahim (2026) at dibrah24@student.aau.dk
+
 **Table of Contents**  
 - [Quick Overview](#quick-overview)
 - [Contributing to Visual Tangible Artefacts](#contributing-to-visual-tangible-artefacts)
