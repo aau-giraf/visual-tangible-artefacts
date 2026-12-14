@@ -108,13 +108,13 @@ We follow a **DB-first approach**, meaning the database schema is the source of 
 2. **Generate models from DB:**  
    Use `dotnet ef` scaffold commands to generate or update model classes:
    ```bash
-   dotnet ef dbcontext scaffold "server=[server];port=[port];user=[user];password=[password];database=VTA" \
-   Pomelo.EntityFrameworkCore.MySql -o scaffold -f
+   dotnet ef dbcontext scaffold "Name=VTAConnectionString” 
+   Npgsql.EntityFrameworkCore.PostgreSQL  -o scaffold -f
    ```
    This regenerates the entire DB context and model classes. For partial updates (only certain tables):
    ```bash
-   dotnet ef dbcontext scaffold "server=[server];port=[port];user=[user];password=[password];database=VTA" \
-   Pomelo.EntityFrameworkCore.MySql -o scaffold --table [Table1] --table [Table2] -f
+   dotnet ef dbcontext scaffold "Name=VTAConnectionString” 
+   Npgsql.EntityFrameworkCore.PostgreSQL  -o scaffold --table [Table1] --table [Table2] -f
    ```
 3. **Auto-Generated DB Contexts:**  
    The DB context includes all tables. If concurrency or complexity is an issue, consider splitting your context into multiple smaller ones. Refer to existing contexts for examples.
@@ -167,7 +167,7 @@ We follow a **DB-first approach**, meaning the database schema is the source of 
   public void FetchData() { ... }
   public string Name { get; set; }
   ```
-- **Variables, Parameters:** `PamelCase`
+- **Variables, Parameters:** `PascalCase`
   ```csharp
   int ItemCount = 3;
   void SetItemCount(int ItemCount) { ... }
