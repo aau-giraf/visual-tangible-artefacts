@@ -98,13 +98,6 @@ Things to be aware of:
 - The VTA schema defines the foreign server (host, port, database name) and the user mapping (username and password) near the top of the file. Adjust these to match your environment.
 - The scripts error if the objects already exist, so run them on a fresh database.
  
-Example (adjust database names, host and user):
- 
-```bash
-psql -U <user> -d <dummy_core_db> -f postgresql_dummy_core_schema.sql
-psql -U <user> -d <vta_db> -f postgresql_schema.sql
-```
-
 
 ## Testing
  
