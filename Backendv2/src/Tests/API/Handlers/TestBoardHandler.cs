@@ -36,7 +36,7 @@ public async Task GetBoard_returnABoard()
         Name = "my board"
     });
     
-    await db.SaveChangesAsync();
+    await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
     var result = await BoardsHandler.GetBoard(10, 1, db);
     var board = Assert.IsType<Ok<BoardsDto>>(result);
@@ -68,7 +68,7 @@ public async Task GetBoard_BelongsToAnotherUser_returnNotfound()
 
             });
             
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
             var result = await BoardsHandler.GetBoard(10, 1, db);
             Assert.IsType<NotFound>(result);
     }
@@ -89,7 +89,7 @@ public async Task GetAllboards_returnOk()
 
                );
 
-          await db.SaveChangesAsync();
+          await db.SaveChangesAsync(TestContext.Current.CancellationToken);
           var results = await BoardsHandler.GetAllBoards(12, db);
           var boards = Assert.IsType<Ok<List<BoardsDto>>>(results);
           Assert.Equal(2, boards.Value!.Count);
@@ -121,7 +121,7 @@ public async Task NewBoard_returnNoContent()
            var result = await BoardsHandler.NewBoard(12, boardDto, db);
            Assert.IsType<NoContent>(result);
 
-           var board = await db.Boards.FirstOrDefaultAsync(board => board.UserId == 12);
+           var board = await db.Boards.FirstOrDefaultAsync(board => board.UserId == 12, TestContext.Current.CancellationToken);
 
            Assert.NotNull(board);
            Assert.Equal("my new board", board.Name);  

@@ -20,7 +20,7 @@ namespace Tests.API.Handlers;
 ///     Updating
 ///     Deleting 
 /// </summary>
-public abstract class ArtefactBoardHandlerTestsBase : IDisposable
+public abstract class TestArtefactBoardHandlerBase : IDisposable
 {
     // Database context for testing
     protected VtaContext Db { get; }
@@ -28,7 +28,7 @@ public abstract class ArtefactBoardHandlerTestsBase : IDisposable
     /// <summary>
     /// Initializes a new instance of the ArtefactBoardHandlerTestsBase class, setting up an in-memory database context for testing and seeding it with initial data.
     /// </summary>
-    protected ArtefactBoardHandlerTestsBase()
+    protected TestArtefactBoardHandlerBase()
     {
         // Unique DB name per test instance, so tests never share state
         var options = new DbContextOptionsBuilder<VtaContext>()
@@ -62,7 +62,7 @@ public abstract class ArtefactBoardHandlerTestsBase : IDisposable
 /// <summary>
 /// This class contains unit tests for the ArtefactBoardHandler class, which handles API requests related to the ArtefactBoard entity.
 /// </summary>
-public class ArtefactBoardHandlerTests : ArtefactBoardHandlerTestsBase
+public class TestArtefactBoardHandler : TestArtefactBoardHandlerBase
 {
     // GetArtefactBoard
     /// <summary>
