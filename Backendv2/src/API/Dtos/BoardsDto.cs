@@ -4,7 +4,7 @@ namespace Backendv2.src.API.Dtos;
 
 public class BoardsDto
 {
-    public string Name {get; set;}
+    public string Name { get; set; } = string.Empty;
 
     public BoardsDto() { }
     public BoardsDto(Board Board) =>
