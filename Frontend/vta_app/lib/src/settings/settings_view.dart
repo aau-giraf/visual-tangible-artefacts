@@ -35,7 +35,7 @@ class SettingsView extends StatelessWidget {
             return ListView(
               children: [
                 buildProfilePicture(context),
-                /*buildTextUnderImages(),*/
+                buildTextUnderImages(),
                 buildLinearArtifactCount() /*, buildLanguage()*/
               ],
             );
@@ -52,9 +52,6 @@ class SettingsView extends StatelessWidget {
     await controller.updateLinearArtifactCount(linearArtifactCount);
   }
 
-  /* Future<void> _onToggleLocalization(int? value) async {
-    await controller.updateLocalization(Localization.values[value ?? 0]);
-  } */
 
   Widget buildProfilePicture(BuildContext context) {
     return _ProfilePictureSettingsTile();
@@ -90,19 +87,6 @@ class SettingsView extends StatelessWidget {
       onChange: _onChangeLinearArtifactCount,
     );
   }
-
-/*
-  Widget buildLanguage() {
-    return DropDownSettingsTile(
-      title: "Sprog",
-      settingKey: "languageSetting",
-      selected: controller.localization.index,
-      leading: Icon(Icons.language),
-      values: Map.fromEntries(Localization.values
-          .map((e) => MapEntry(e.index, e.name.capitalize()))),
-      onChange: _onToggleLocalization,
-    );
-  }*/
 }
 
 class _ProfilePictureSettingsTile extends StatefulWidget {

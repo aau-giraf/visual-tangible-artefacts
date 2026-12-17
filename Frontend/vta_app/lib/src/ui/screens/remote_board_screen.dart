@@ -8,8 +8,6 @@ import 'package:vta_app/src/settings/settings_controller.dart';
 import 'package:get_it/get_it.dart';
 import '../widgets/board/relational_board_button.dart';
 import '../widgets/board/quickchat.dart';
-import '../widgets/board/quick_add_artefact.dart';
-import '../widgets/categories/categories_widget.dart' as categories_widget;
 import '../widgets/video/pip_video_widget.dart';
 import 'video_call_screen.dart';
 import 'package:logging/logging.dart';
@@ -40,7 +38,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
   String boardId = '';
   bool isOwner = false;
   bool _isInitialized = false;
-  bool _hasVideo = false;
 
   @override
   void didChangeDependencies() {
@@ -51,7 +48,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
       if (args is Map<String, dynamic>) {
         sessionId = args['sessionId'] as String;
         boardId = args['boardId'] as String;
-        _hasVideo = args['hasVideo'] as bool? ?? false;
       } else {
         // Fallback: extract session ID if passed as string
         sessionId = args is String ? args : '';
@@ -271,11 +267,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
                             ),
                           ),
                         ),
-                        if (artefactController != null)
-                          QuickAddArtefactButton(
-                            artefactController: artefactController,
-                            onArtifactAdded: controller.addArtifact,
-                          ),
                       ],
                       const QuickChatButton(),
                       
@@ -294,11 +285,6 @@ class _RemoteBoardScreenState extends State<RemoteBoardScreen> {
                   padding: EdgeInsets.only(left: padding, right: padding),
                   child: SizedBox(
                     height: categoriesWidgetHeight,
-                    child: categories_widget.CategoriesWidget(
-                      widgetHeight: categoriesWidgetHeight,
-                      onArtifactAdded: controller.addArtifact,
-                      artefactController: artefactController,
-                    ),
                   ),
                 ),
             ],

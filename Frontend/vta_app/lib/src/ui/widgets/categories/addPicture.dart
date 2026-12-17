@@ -329,7 +329,7 @@ class AddPicturePage extends StatelessWidget {
         children: [
           ModalBarrier(
             dismissible: false,
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withValues(alpha: 0.5),
           ),
           Center(
             child: Container(
@@ -340,7 +340,7 @@ class AddPicturePage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     spreadRadius: 5,
                     blurRadius: 7,
                     offset: const Offset(0, 3),
@@ -372,7 +372,7 @@ class AddPicturePage extends StatelessWidget {
                             FilePickerResult? result =
                                 await FilePicker.platform.pickFiles();
                             if (result != null) {
-                              File file = File(result.files.single.path!);
+                              
                             } else {
                               _log.info("Ingen fil valgt");
                             }

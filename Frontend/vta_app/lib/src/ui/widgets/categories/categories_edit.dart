@@ -83,7 +83,6 @@ class CategoriesEdit extends StatelessWidget {
     // Implement your delete functionality here
     String message = 'Something went wrong';
     var artifactState = Provider.of<ArtifactState>(context, listen: false);
-    var authState = Provider.of<AuthState>(context, listen: false);
     var success = await artifactState.deleteCategory(categoryId,
         token: GetIt.I.get<Token>().value!);
     if (success) {
