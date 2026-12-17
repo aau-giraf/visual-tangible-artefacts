@@ -319,10 +319,8 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
                       /*QuickAddArtefactButton(
                           artefactController: artifactController,
                           onArtifactAdded:
-                              controller.addArtifactToCurrentBoard),*/
-                      const QuickChatButton(),
-                    ],
-                  ),
+                              controller.addArtifactToCurrentBoard),
+                      const QuickChatButton(),*/
                     ),
                   ],
                 ),
@@ -436,8 +434,8 @@ class _ArtifactBoardScreenState extends State<ArtifactBoardScreen> {
             ),
           ),
         ],
-        
       ),
     );
   }
 }
+  

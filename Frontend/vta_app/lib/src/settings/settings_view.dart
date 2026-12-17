@@ -35,7 +35,7 @@ class SettingsView extends StatelessWidget {
             return ListView(
               children: [
                 buildProfilePicture(context),
-                buildTextUnderImages(),
+                /*buildTextUnderImages(),*/
                 buildLinearArtifactCount() /*, buildLanguage()*/
               ],
             );
