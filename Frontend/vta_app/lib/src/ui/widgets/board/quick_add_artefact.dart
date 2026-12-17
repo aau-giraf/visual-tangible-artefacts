@@ -47,7 +47,7 @@ class _FloatingActionButtonExampleState extends State<QuickAddArtefactButton> {
                 );
               },
               foregroundColor: Colors.white,
-              backgroundColor: Colors.green,
+              backgroundColor: const Color.fromARGB(255, 255, 0, 221),
               shape: const CircleBorder(),
               child: const Icon(Icons.add_rounded, size: 40),
             ),

@@ -71,6 +71,12 @@ class LongPressOptionWheelState extends State<LongPressOptionWheel> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        Flexible(
+          child: GestureDetector(
+            onLongPressStart: _onLongPressStart,
+            child: widget.child,
+          ),
+        ),
         AnimatedOpacity(
           opacity: _showName ? 1.0 : 0.0,
           duration: const Duration(milliseconds: 300),
@@ -92,12 +98,6 @@ class LongPressOptionWheelState extends State<LongPressOptionWheel> {
                 maxLines: 1,
               ),
             ),
-          ),
-        ),
-        Flexible(
-          child: GestureDetector(
-            onLongPressStart: _onLongPressStart,
-            child: widget.child,
           ),
         ),
       ],

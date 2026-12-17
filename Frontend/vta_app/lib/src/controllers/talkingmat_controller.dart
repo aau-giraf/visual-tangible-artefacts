@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:logging/logging.dart';
 
 
+/// Create a logger for the TalkingmatController for diagnostic purposes
 final _log = Logger('TalkingmatController');
 // Internal class to watch for direct list mutations
 class _WatchedList extends ListBase<BoardArtefact>
@@ -207,6 +208,19 @@ class TalkingmatController extends ValueNotifier<List<BoardArtefact>> {
     _log.fine(
         '[$_instanceId] Removed $removedCount artifact(s), new count: ${value.length}');
     notifyListeners();
+  }
+
+  void moveArtifact(int fromIndex, int toIndex) {
+    if (fromIndex == toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= value.length ||
+        toIndex >= value.length) {
+      return;
+    }
+
+    final artefact = value.removeAt(fromIndex);
+    value.insert(toIndex, artefact);
   }
 
   void removeAllArtifacts({BuildContext? context}) {

@@ -35,7 +35,7 @@ class SettingsView extends StatelessWidget {
             return ListView(
               children: [
                 buildProfilePicture(context),
-                buildTextUnderImages(),
+                /*buildTextUnderImages(),*/
                 buildLinearArtifactCount() /*, buildLanguage()*/
               ],
             );
@@ -60,6 +60,7 @@ class SettingsView extends StatelessWidget {
     return _ProfilePictureSettingsTile();
   }
 
+/*
   Widget buildTextUnderImages() {
     return SwitchSettingsTile(
       settingKey: 'textUnderImagesSwitch',
@@ -70,6 +71,7 @@ class SettingsView extends StatelessWidget {
       onChange: _onToggleTextUnderImages,
     );
   }
+*/
 
   Widget buildLinearArtifactCount() {
     return DropDownSettingsTile(
