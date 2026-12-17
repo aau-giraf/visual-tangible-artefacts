@@ -99,8 +99,7 @@ namespace VTA.Tests.TestHelpers
                     .AddEnvironmentVariables()
                     .AddInMemoryCollection(new Dictionary<string, string?>
                     {
-                        ["Secret:SecretKey"] = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                                               ?? "test-jwt-secret-for-ci-must-be-at-least-32-chars"
+                        ["Secret:SecretKey"] = "test-config-secret-that-must-not-override-jwt-secret"
                     });
             });
 

@@ -63,7 +63,7 @@ class _LevelBar extends StatelessWidget {
           widthFactor: level.clamp(0.0, 1.0),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.greenAccent.shade400,
+              color: const Color.fromARGB(255, 230, 0, 0),
               borderRadius: BorderRadius.circular(6),
             ),
           ),

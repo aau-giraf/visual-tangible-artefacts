@@ -9,7 +9,7 @@ services:
       MYSQL_USER: vta_user
       MYSQL_PASSWORD: vta_password
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:

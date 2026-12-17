@@ -26,34 +26,21 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
-      body: SettingsContent(controller: controller),
-    );
-  }
-}
-
-/// The settings themselves
-class SettingsContent extends StatelessWidget {
-  const SettingsContent({super.key, required this.controller});
-
-  final SettingsController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        return ListView(
-          children: [
-            buildProfilePicture(context),
-            buildTextUnderImages(),
-            buildLinearArtifactCount() /*, buildLanguage()*/
-          ],
-        );
-      },
-    );
+        appBar: AppBar(
+          title: const Text('Settings'),
+        ),
+        body: ListenableBuilder(
+          listenable: controller,
+          builder: (context, child) {
+            return ListView(
+              children: [
+                buildProfilePicture(context),
+                /*buildTextUnderImages(),*/
+                buildLinearArtifactCount() /*, buildLanguage()*/
+              ],
+            );
+          },
+        ));
   }
 
   Future<void> _onToggleTextUnderImages(bool value) async {
@@ -70,6 +57,7 @@ class SettingsContent extends StatelessWidget {
     return _ProfilePictureSettingsTile();
   }
 
+/*
   Widget buildTextUnderImages() {
     return SwitchSettingsTile(
       settingKey: 'textUnderImagesSwitch',
@@ -80,6 +68,7 @@ class SettingsContent extends StatelessWidget {
       onChange: _onToggleTextUnderImages,
     );
   }
+*/
 
   Widget buildLinearArtifactCount() {
     return DropDownSettingsTile(

@@ -16,7 +16,9 @@
       "launchUrl": "swagger",
       "applicationUrl": "http://localhost:5192",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__DefaultConnection": "server=localhost;port=3307;database=vta_dev;user=vta_user;password=vta_password",
+        "JWT_SECRET": "local-development-jwt-secret-change-before-deployment"
       }
     },
     "https": {
@@ -26,7 +28,9 @@
       "launchUrl": "swagger",
       "applicationUrl": "https://localhost:7180;http://localhost:5192",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__DefaultConnection": "server=localhost;port=3307;database=vta_dev;user=vta_user;password=vta_password",
+        "JWT_SECRET": "local-development-jwt-secret-change-before-deployment"
       }
     },
     "IIS Express": {
@@ -34,7 +38,9 @@
       "launchBrowser": true,
       "launchUrl": "swagger",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__DefaultConnection": "server=localhost;port=3307;database=vta_dev;user=vta_user;password=vta_password",
+        "JWT_SECRET": "local-development-jwt-secret-change-before-deployment"
       }
     }
   }

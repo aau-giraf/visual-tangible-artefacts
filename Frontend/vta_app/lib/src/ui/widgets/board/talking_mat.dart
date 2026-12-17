@@ -15,12 +15,14 @@ import 'board_artifact.dart';
 import '_long_press_option_wheel.dart';
 import 'package:logging/logging.dart';
 
-
+/// Create a logger for the TalkingMat for diagnostic purposes
 final _log = Logger('TalkingMat');
+
 typedef OnArtifactPositionChanged = void Function(BoardArtefact artifact);
 typedef OnArtifactRemoved = void Function(BoardArtefact artifact);
 typedef OnBoardLoaded = void Function();
 
+/// The TalkingMat widget represents a board where users can interact with artefacts.
 class TalkingMat extends StatefulWidget {
   final List<BoardArtefact>? artifacts;
   final TalkingmatController controller;
@@ -612,7 +614,8 @@ class TalkingMatState extends State<TalkingMat>
       final response = await _boardLayoutService.saveBoard(request);
       if (response != null) {
         _currentBoardId = response.boardId;
-        _log.info('Debug: Saved board "$boardName" with ID: ${response.boardId}');
+        _log.info(
+            'Debug: Saved board "$boardName" with ID: ${response.boardId}');
         // Map returned saved artefact instance ids back onto local artifacts by best-match
         try {
           _assignReturnedSavedIdsToLocal(response.artefacts);
@@ -793,7 +796,7 @@ class TalkingMatState extends State<TalkingMat>
                 });
                 final ordered = indexed.map((e) => e.value).toList();
 
-                final itemWidgets = ordered.map<Widget>((artefact) {
+                /*final itemWidgets = ordered.map<Widget>((artefact) {
                   final measurementKey = GlobalKey();
                   _loadArtifactSize(measurementKey, artefact);
 
@@ -899,151 +902,219 @@ class TalkingMatState extends State<TalkingMat>
                       ),
                     ),
                   );
-                }).toList();
+                }).toList();*/
 
-                return Stack(
+                return GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(100, 170, 100, 16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 6,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: artefacts.length,
+                  itemBuilder: (context, index) {
+                    final artefact = artefacts[index];
+                    final measurementKey = GlobalKey();
+
+                    return DragTarget<BoardArtefact>(
+                      onAcceptWithDetails: (details) {
+                        final fromIndex = artefacts.indexOf(details.data);
+                        if (fromIndex != -1) {
+                          widget.controller.moveArtifact(fromIndex, index);
+                          widget.onArtifactPositionChanged?.call(details.data);
+                        }
+                      },
+                      builder: (context, candidateData, rejectedData) {
+                        return Container(
+                          margin: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            border: Border.all(
+                              color: Colors.red,
+                              width: 2,
+                            ),
+                          ),
+                          child: Center(
+                            child: Draggable<BoardArtefact>(
+                              data: artefact,
+                              feedback: Opacity(
+                                opacity: 0.7,
+                                child: SizedBox(
+                                  width: 160,
+                                  height: 160,
+                                  child: artefact.content,
+                                ),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: artefact.content,
+                              ),
+                              child: LongPressOptionWheel(
+                                artifact: artefact,
+                                controller: widget.controller,
+                                artifactKey: measurementKey,
+                                artifactController:
+                                    GetIt.instance<ArtefactController>(),
+                                child: RepaintBoundary(
+                                  key: measurementKey,
+                                  child: artefact.content,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+
+                /*return Stack(
                   clipBehavior: Clip.none,
                   children: [
                     ...itemWidgets,
                     // Trashcan positioned on top with higher z-index
-                    if (false)
-                    Positioned(
+                    /*Positioned(
                       bottom: 0,
                       left: 0,
                       right: 0,
                       child: Align(
-                        alignment: Alignment.lerp(
-                                Alignment.bottomCenter, Alignment.center, 0.1) ??
+                        alignment: Alignment.lerp(Alignment.bottomCenter,
+                                Alignment.center, 0.1) ??
                             Alignment.bottomCenter,
                         child: IgnorePointer(
                           ignoring: false,
                           child: GestureDetector(
-                        onTap: () async {
-                          final shouldDelete = await showDialog<bool>(
-                            context: context,
-                            builder: (dialogContext) {
-                              return AlertDialog(
-                                title: const Text('Slet alle artefakter'),
-                                content: const Text(
-                                    'Er du sikker på, at du vil slette alle artefakter på denne tavle?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(false),
-                                    child: const Text('Annuller'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(true),
-                                    child: const Text('Slet'),
-                                  ),
-                                ],
+                            onTap: () async {
+                              final shouldDelete = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return AlertDialog(
+                                    title: const Text('Slet alle artefakter'),
+                                    content: const Text(
+                                        'Er du sikker på, at du vil slette alle artefakter på denne tavle?'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext)
+                                                .pop(false),
+                                        child: const Text('Annuller'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext)
+                                                .pop(true),
+                                        child: const Text('Slet'),
+                                      ),
+                                    ],
+                                  );
+                                },
                               );
-                            },
-                          );
 
-                          if (shouldDelete == true) {
-                            if (_currentBoardId != null) {
-                              try {
-                                final ok = await _boardLayoutService
-                                    .deleteAllSavedArtefacts(_currentBoardId!);
-                                if (!ok) {
-                                  // server failed to clear board
-                                  _log.info(
-                                      'Debug: Server failed to clear board $_currentBoardId');
+                              if (shouldDelete == true) {
+                                if (_currentBoardId != null) {
+                                  try {
+                                    final ok = await _boardLayoutService
+                                        .deleteAllSavedArtefacts(
+                                            _currentBoardId!);
+                                    if (!ok) {
+                                      // server failed to clear board
+                                      _log.info(
+                                          'Debug: Server failed to clear board $_currentBoardId');
+                                    }
+                                  } catch (e) {
+                                    // error clearing board on server
+                                    _log.info(
+                                        'Debug: Error clearing board on server: $e');
+                                  } finally {
+                                    _inhibitAutoSave = false;
+                                  }
                                 }
-                              } catch (e) {
-                                // error clearing board on server
-                                _log.info(
-                                    'Debug: Error clearing board on server: $e');
-                              } finally {
-                                _inhibitAutoSave = false;
+
+                                widget.controller.value.clear();
+                                widget.controller.refresh();
+                                setState(() {});
                               }
-                            }
-
-                            widget.controller.value.clear();
-                            widget.controller.refresh();
-                            setState(() {});
-                          }
-                        },
-                        child: DragTarget<BoardArtefact>(
-                          builder: (context, data, rejectedData) {
-                            return buildTrashCan(
-                              height: _isDraggingOverTrashCan ? 90 : 50,
-                              width: _isDraggingOverTrashCan ? 90 : 50,
-                            );
-                          },
-                          onAcceptWithDetails: (details) async {
-                            var artefact = details.data;
-
-                            // Mark this artifact as being deleted to prevent onDragEnd from updating position
-                            _draggedArtifactBeingDeleted = artefact;
-
-                            // Persist deletion on server if we have a board id and a saved instance id
-                            if (_currentBoardId != null &&
-                                artefact.savedArtefactId != null) {
-                              _inhibitAutoSave = true;
-                              try {
-                                await _boardLayoutService.deleteSavedArtefact(
-                                  _currentBoardId!,
-                                  artefact.savedArtefactId!,
+                            },
+                            child: DragTarget<BoardArtefact>(
+                              builder: (context, data, rejectedData) {
+                                return buildTrashCan(
+                                  height: _isDraggingOverTrashCan ? 90 : 50,
+                                  width: _isDraggingOverTrashCan ? 90 : 50,
                                 );
-                              } catch (e) {
-                                _log.fine(
-                                    'TalkingMat => Error deleting saved artefact on server: $e');
-                              } finally {
-                                _inhibitAutoSave = false;
-                              }
-                            }
+                              },
+                              onAcceptWithDetails: (details) async {
+                                var artefact = details.data;
 
-                            // Handle Session-Artefact deletion
-                            if (artefact.baseArtefact?.categoryId ==
-                                'Session-Artefact') {
-                              try {
-                                final artefactController =
-                                    GetIt.instance.get<ArtefactController>();
-                                final deleted =
-                                    await artefactController.deleteArtefact(
-                                        context, artefact.baseArtefact!);
-                                if (deleted) {
+                                // Mark this artifact as being deleted to prevent onDragEnd from updating position
+                                _draggedArtifactBeingDeleted = artefact;
+
+                                // Persist deletion on server if we have a board id and a saved instance id
+                                if (_currentBoardId != null &&
+                                    artefact.savedArtefactId != null) {
+                                  _inhibitAutoSave = true;
+                                  try {
+                                    await _boardLayoutService
+                                        .deleteSavedArtefact(
+                                      _currentBoardId!,
+                                      artefact.savedArtefactId!,
+                                    );
+                                  } catch (e) {
+                                    _log.fine(
+                                        'TalkingMat => Error deleting saved artefact on server: $e');
+                                  } finally {
+                                    _inhibitAutoSave = false;
+                                  }
+                                }
+
+                                // Handle Session-Artefact deletion
+                                if (artefact.baseArtefact?.categoryId ==
+                                    'Session-Artefact') {
+                                  try {
+                                    final artefactController = GetIt.instance
+                                        .get<ArtefactController>();
+                                    final deleted =
+                                        await artefactController.deleteArtefact(
+                                            context, artefact.baseArtefact!);
+                                    if (deleted) {
+                                      widget.controller
+                                          .removeArtifact(artefact);
+                                      // Notify remote session if callback is provided
+                                      widget.onArtifactRemoved?.call(artefact);
+                                    }
+                                  } catch (e) {
+                                    _log.fine(
+                                        'TalkingMat => Failed to delete session artefact from server: $e');
+                                  }
+                                } else {
+                                  // Remove from the local controller (this updates the UI)
                                   widget.controller.removeArtifact(artefact);
                                   // Notify remote session if callback is provided
                                   widget.onArtifactRemoved?.call(artefact);
                                 }
-                              } catch (e) {
-                                _log.fine(
-                                    'TalkingMat => Failed to delete session artefact from server: $e');
-                              }
-                            } else {
-                              // Remove from the local controller (this updates the UI)
-                              widget.controller.removeArtifact(artefact);
-                              // Notify remote session if callback is provided
-                              widget.onArtifactRemoved?.call(artefact);
-                            }
 
-                            setState(() {
-                              _isDraggingOverTrashCan = false;
-                            });
-                            _draggedArtifactBeingDeleted = null;
-                          },
-                          onWillAcceptWithDetails: (details) {
-                            setState(() {
-                              _isDraggingOverTrashCan = true;
-                            });
-                            return true;
-                          },
-                          onLeave: (details) {
-                            setState(() {
-                              _isDraggingOverTrashCan = false;
-                            });
-                          },
+                                setState(() {
+                                  _isDraggingOverTrashCan = false;
+                                });
+                                _draggedArtifactBeingDeleted = null;
+                              },
+                              onWillAcceptWithDetails: (details) {
+                                setState(() {
+                                  _isDraggingOverTrashCan = true;
+                                });
+                                return true;
+                              },
+                              onLeave: (details) {
+                                setState(() {
+                                  _isDraggingOverTrashCan = false;
+                                });
+                              },
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  ),
+                    ),*/
                   ],
-                );
+                );*/
               },
             ),
           ),

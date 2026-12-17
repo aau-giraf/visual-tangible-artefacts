@@ -28,7 +28,7 @@ class SettingsHubView extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(wide ? 24 : 12, wide ? 16 : 10, 64, 12),
-            child: SettingsContent(controller: controller),
+            child: SettingsView(controller: controller),
           ),
 
           // Close (X)

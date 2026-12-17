@@ -117,10 +117,10 @@ public class UserService : IUserService
     /// <inheritdoc />
     public string GenerateJwt(User user)
     {
-        var configSecret = _config.GetValue<string>("Secret:SecretKey");
         var envSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
-        var secretKey = !string.IsNullOrWhiteSpace(configSecret) ? configSecret
-                      : !string.IsNullOrWhiteSpace(envSecret) ? envSecret
+        var configSecret = _config.GetValue<string>("Secret:SecretKey");
+        var secretKey = !string.IsNullOrWhiteSpace(envSecret) ? envSecret
+                      : !string.IsNullOrWhiteSpace(configSecret) ? configSecret
                       : throw new InvalidOperationException(
                             "A JWT secret is required for token generation.");
 
